@@ -502,7 +502,11 @@ const ROSTER=[
   {id:'ch28',file:'atleta_ch28.json',nome:'Pantera',at:{vel:1.05,salto:1.12,prec:1.08,forca:1.1,estilo:'agressivo'}},
   {id:'ch31',file:'atleta_ch31.json',nome:'Professor',at:{vel:.97,salto:.95,prec:.8,forca:.92,estilo:'tecnico'}},
   {id:'ch42',file:'atleta_ch42.json',nome:'Tatu',at:{vel:1.06,salto:1,prec:.9,forca:1.03,estilo:'forte'}},
-  {id:'titio',file:'atleta_titio.json',nome:'Titio',at:{vel:.95,salto:.94,prec:.78,forca:.93,estilo:'pingo'}}];
+  {id:'titio',file:'atleta_titio.json',nome:'Titio',at:{vel:.95,salto:.94,prec:.78,forca:.93,estilo:'pingo'}},
+  {id:'paredao',file:'atleta_paredao.json',nome:'Paredão',at:{vel:1,salto:1.13,prec:1.05,forca:1.15,estilo:'agressivo'}},
+  {id:'gaucho',file:'atleta_gaucho.json',nome:'Gaúcho',at:{vel:1.04,salto:1,prec:.84,forca:.98,estilo:'tecnico'}},
+  {id:'cacau',file:'atleta_cacau.json',nome:'Cacau',at:{vel:.98,salto:1.02,prec:.95,forca:1.1,estilo:'forte'}},
+  {id:'raposa',file:'atleta_raposa.json',nome:'Raposa',at:{vel:1.1,salto:.98,prec:.88,forca:.92,estilo:'pingo'}}];
 const RID=id=>ROSTER.find(a=>a.id===id);
 // uniformes: a camisa e o short de cada atleta são recoloridos na textura (máscaras feitas a partir das peças de roupa)
 const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul',nome:'Azul',top:'#2d7ff9',bot:'#f2f2f2'},{id:'verde',nome:'Verde',top:'#22a35a',bot:'#f2f2f2'},
@@ -511,7 +515,11 @@ const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul'
 const UID=id=>UNIS.find(u=>u.id===id)||UNIS[0];
 const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.png',Bottommat:'mask_j2_Bottommat.png'},ch08:{Ch08_body1:'mask_ch08_Ch08_body1.png'},
   ch12:{Ch12_body:'mask_ch12_Ch12_body.png'},ch28:{Ch28_body:'mask_ch28_Ch28_body.png'},ch31:{Ch31_body:'mask_ch31_Ch31_body.png'},ch42:{Ch42_Body:'mask_ch42_Ch42_Body.png'},
-  titio:{'Human.drednicolson_short-tail_camo_tee':'mask_titio_top.png','Human.elvs_swimwear_micro_shorts':'mask_titio_bot.png'}};
+  titio:{'Human.drednicolson_short-tail_camo_tee':'mask_titio_top.png','Human.elvs_swimwear_micro_shorts':'mask_titio_bot.png'},
+  paredao:{'Human.elvs_male_athletic_tank1':'mask_paredao_top.png','Human.elvs_swimwear_micro_shorts':'mask_paredao_bot.png'},
+  gaucho:{'Human.elvs_swimwear_micro_shorts':'mask_gaucho_bot.png'},
+  cacau:{'Human.elvs_male_tankshirt1':'mask_cacau_top.png','Human.elvs_swimwear_micro_shorts':'mask_cacau_bot.png'},
+  raposa:{'Human.elvs_male_muscle_shirt1':'mask_raposa_top.png','Human.elvs_swimwear_micro_shorts':'mask_raposa_bot.png'}};
 const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',pingo:'Pingueiro'};
 const rt=(v,a,b,inv)=>Math.round(clamp(inv?(b-v)/(b-a):(v-a)/(b-a),0,1)*29+68);
 const RAT=a=>{const r={VEL:rt(a.vel,.95,1.1),SAL:rt(a.salto,.93,1.13),PRE:rt(a.prec,.78,1.1,true),FOR:rt(a.forca,.9,1.15)};r.OVR=Math.round((r.VEL+r.SAL+r.PRE+r.FOR)/4);return r};
