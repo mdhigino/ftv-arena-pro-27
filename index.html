@@ -667,7 +667,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   lastTeam=T;lastP=p;ball.live=true;p.cool=.35;p.planShark=false;
   if(p===ctrl)queued=null;
   const ak=serve?'saque':ANIM[part];if(ak)p.anim={type:ak,t:0,dur:ak==='shark'?.42:.32};
-  const rk=serve?'chute':part==='bicicleta'?'bicicleta':(part==='shark'||part==='peixinho'||part==='finta'||part==='aguia')?null:part==='ombro'?'peito':animOf(own?'recepcao':'ataque',part,p);
+  const rk=serve?'chute':part==='bicicleta'?'bicicleta':(part==='shark'||part==='peixinho'||part==='finta'||part==='aguia')?null:animOf(own?'recepcao':'ataque',part,p);
   if(rk&&p.pre!==rk&&!(p.pre&&p.pre.slice(0,4)===rk.slice(0,4)))playOne(p,rk,rk==='bicicleta'?1.45:.75);p.pre=null;
   sfxHit(spd?Math.min(1,spd/26):.3);
   const label=part==='peixinho'?name+' no peixinho':(part&&!['shark','saque','bicicleta','finta','aguia'].includes(part)&&name!=='Ataque de ombro'&&name!=='Cabeçada'&&!name.startsWith('Sem')&&!name.startsWith('Toque'))?`${name} de ${part}`:name;
@@ -769,7 +769,7 @@ function checkContacts(){
 }
 // altura do toque: se a bola chega "deitada" (vindo de lado), o jogador toca na altura em que ela chega (alta = cabeça);
 // se ela cai quase na vertical, ele escolhe como no futevôlei real: levantada muito de cabeça, ataque perto da rede de cabeça, do fundo de chapa
-const PREF={recepcao:[1.1,1.1,.7,.3,1.75],levantada:[1.8,1.8,1.1,1.45,1.1],ataqueRede:[1.8,1.8,1.8,.4],ataqueFundo:[.4,.4,1.1,1.8],devolver:[.4,1.1,1.8],toque:[1.1,1.8]};
+const PREF={recepcao:[1.1,1.1,.7,.3,1.75,1.45],levantada:[1.8,1.8,1.1,1.45,1.1],ataqueRede:[1.8,1.8,1.8,.4],ataqueFundo:[.4,.4,1.1,1.8],devolver:[.4,1.1,1.8],toque:[1.1,1.8]};
 function contactH(p,act){
   if(p.team===0&&p===ctrl&&queued&&queued.wantH&&queued.act===act)return queued.wantH;
   const vx=ball.v.x,vz=ball.v.z,hs2=vx*vx+vz*vz;
@@ -855,11 +855,11 @@ function updPlayer(p,dt){
 }
 // o jogador quer shark? (Pular + Chute já na fila, ou ainda segurando os dois botões)
 function userShark(){
-  if(queued&&queued.act==='ataque')return(queued.variant==='down'&&queued.combo!=='aguia')||queued.combo==='ombro';
-  if(charging&&charging.btn==='chute'&&charging.jmp&&actFor('chute',mode())==='ataque')return variantOf(charging)!=='down';
+  if(queued&&queued.act==='ataque')return queued.variant==='down'&&queued.combo!=='aguia'&&queued.combo!=='ombro';
+  if(charging&&charging.btn==='chute'&&charging.jmp&&actFor('chute',mode())==='ataque'){const v=variantOf(charging);return v!=='down'&&v!=='back'}
   return false}
 function partOf(h){return h<.45?'chapa':h<.85?'coxa':h<1.3?'peito':h<1.6?'ombro':'cabeça'}
-function animOf(act,part,p){const own=act==='recepcao'||act==='levantada'||act==='consertar';if(part==='cabeça')return p&&p.jumpKind==='head'?null:'cabeca2';if(own){if(part==='coxa')return(p&&p.rr<.5)?'coxa_dir':'coxa_esq';return part==='chapa'?'chapa':'peito'}return(part==='chapa'||part==='coxa')?'chute':'peito'}
+function animOf(act,part,p){const own=act==='recepcao'||act==='levantada'||act==='consertar';if(part==='ombro'){const n=own?'ombro':'ombro_atk';return p&&p.rig&&p.rig.acts[n]?n:'peito'}if(part==='cabeça')return p&&p.jumpKind==='head'?null:'cabeca2';if(own){if(part==='coxa')return(p&&p.rr<.5)?'coxa_dir':'coxa_esq';return part==='chapa'?'chapa':'peito'}return(part==='chapa'||part==='coxa')?'chute':'peito'}
 function anticipate(p,dt){
   const T=p.team,s=sideS(T),tt=lastTeam===T?touches[T]:0;
   let act=null;
@@ -868,7 +868,7 @@ function anticipate(p,dt){
   if(!act||act==='bloqueio'||act==='consertar'||act==='saque')return;
   if(act==='toque')act='devolver';
   const wh=contactH(p,act);if(T===0&&p===ctrl?(queued&&queued.head):(act==='ataque'&&wh>=1.6&&Math.abs(p.x)<3.2))return;
-  if(act==='ataque'&&(p.planShark||(queued&&(queued.variant==='down'||queued.combo))||(p===ctrl&&charging&&charging.jmp)))return;
+  if(act==='ataque'&&(p.planShark||(queued&&queued.combo!=='ombro'&&(queued.variant==='down'||queued.combo))||(p===ctrl&&charging&&charging.jmp&&variantOf(charging)!=='back')))return;
   const tc=solveT(ball.p.y,ball.v.y,p.y+wh);if(!(tc>0&&tc<.5))return;
   const bx=ball.p.x+ball.v.x*tc,bz=ball.p.z+ball.v.z*tc;
   const bici=act==='ataque'&&Math.abs(p.x)>3.5&&ball.v.x*s>.8;
@@ -911,7 +911,7 @@ function pose(p,dt){
 /* ---------- atletas 3D (Mixamo) ---------- */
 const RIG={ok:false,clipsJSON:null};
 const HIPS_REF=194.67,FLAT=new Set(['pulo','cabeca']),LOOPS=new Set(['parado','paradoA','correr','lateral_esq','lateral_dir']);
-const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:1.2,pulo:.87,peixinho:.75};
+const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:1.2,pulo:.87,peixinho:.75,ombro:.88,ombro_atk:.36};
 function prepChar(gltf){
   const root=gltf.scene;root.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(root),h=bb.max.y-bb.min.y;
@@ -1136,7 +1136,7 @@ function fire(btn,variant,power,c){
   if(a==='bloqueio'){blockNow(J);return}
   if(a==='consertar'){if(ctrl&&ball.live)startDive(ctrl);return}
   if(J){
-    if(a==='ataque'){if(v==='up')combo='finta';else if(v==='down')combo='aguia';else if(v==='back')combo='ombro';v='down';if(combo==='ombro')v='back'}
+    if(a==='ataque'){if(v==='up')combo='finta';else if(v==='down')combo='aguia';else if(v==='back')combo='ombro';v='down';if(combo==='ombro'){v='back';wantH=1.45}}
     else if(a==='toque'){a='ataque';v='tap';head=true;wantH=1.8}
     else if(a==='levantada'||a==='recepcao'){head=true;wantH=1.8}
   }else if(a==='ataque'&&v==='down'){combo='rasante';v='fwd'}
