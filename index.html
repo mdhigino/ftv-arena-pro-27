@@ -607,7 +607,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   if(!own&&!serve&&pred){const d0=D();for(const q of teams[1-T]){const d=Math.hypot(q.x-pred.lx,q.z-pred.lz);q.react=now+d0.read+(d>3.5?.3:d>2?.15:0)+(part==='cabeça'?.1:0)+(variant==='back'||variant==='up'?.12:0)}}
 }
 function startDive(p){if(p.diving>0||p.stun>0||p.jumping)return;const tx=pred&&recv===p.team?pred.x:ball.p.x,tz=pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
-function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=nm==='sharkB'?.5:.28;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);playOne(p,nm,1,Math.max(0,CT[nm]-.32))}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
+function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
 
 /* ---------- ponto / saque ---------- */
 function fault(w,why){point(w,why)}
@@ -763,7 +763,8 @@ function updPlayer(p,dt){
   if(s*p.x<.3)p.x=s*.3;p.x=clamp(p.x,-13,13);p.z=clamp(p.z,-7,7);
   if(p.jumping&&p.blockGlide){const g=p.blockGlide,dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz),st=Math.min(d,9*dt);if(d>.02){p.x+=dx/d*st;p.z+=dz/d*st}}
   if(p.jumping){p.vy-=G*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0;p.jumping=false;p.blockGlide=null;if(p.jumpKind!=='hop'&&p.stun<=0)p.stun=p.jumpKind==='shark'?(p.landStun||.25):.22;p.jumpKind='';p.vx*=.3;p.vz*=.3}}
-  if(p.celeb&&now>=p.celeb.at&&!p.jumping){if(state==='point')playOne(p,p.celeb.nm,1.3,p.celeb.from);p.celeb=null}
+  if(p.celeb&&now>=p.celeb.at&&!p.jumping&&p.stun<=0&&!p.fallAt){if(state==='point')playOne(p,p.celeb.nm,1.3,p.celeb.from);p.celeb=null}
+  if(p.fallAt&&now>=p.fallAt){p.fallAt=0;if(p.jumpKind==='shark'){playOne(p,'bicicleta',1.55,1.0);addMark('bm',p.x+sideS(T)*.6,p.z,p.face,1.2,2.6)}}
   if(p.getUp&&now>=p.getUp){p.getUp=0;playOne(p,'levantando',.7,1.1,1.6)}
   if(p.blockAt&&now>=p.blockAt){p.blockAt=0;jump(p,3.7,'blockHead')}
   if(!p.jumping&&p.diving<=0&&p.stun<=0&&ball.live&&state==='rally'&&p===next[T]&&!p.leave)anticipate(p,dt);
