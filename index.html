@@ -1075,9 +1075,11 @@ function blockNow(shark){const c=charging;if(c){charging=null;c.el.classList.rem
   if(Math.abs(b.x)>3.5){call('Longe da rede pra bloquear');return}
   let zc=ball.p.z;if(ball.v.x<-.5&&ball.p.x>0)zc+=ball.v.z*(ball.p.x/-ball.v.x);
   b.blockGlide={x:-.75,z:clamp(zc,-4,4)};jump(b,3.9,shark?'blockShark':'blockHead')}
-function jumpUp(){input.jumpHeld=false;if(!input.jumpUsed&&!input.solo)soloJump()}
+function jumpUp(){input.jumpHeld=false;if(input.jumpUsed||input.solo)return;
+  // no ataque, um toque rápido em Pular espera um instante: se o Chute vier logo depois, vira shark em vez de pulinho
+  if(actFor('chute',mode())==='ataque'){clearTimeout(input.hopT);input.hopT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},320)}else soloJump()}
 function soloJump(){input.solo=true;if(state!=='rally'||!ctrl||paused)return;if(mode()==='defesa'&&recv===1)blockNow(false);else jump(ctrl,3.4,'hop')}
-function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(input.jumpHeld||performance.now()-(input.jumpAt||-1e9)<300){charging.jmp=true;input.jumpUsed=true}
+function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(input.jumpHeld||performance.now()-(input.jumpAt||-1e9)<450){charging.jmp=true;input.jumpUsed=true;clearTimeout(input.hopT)}
   if(btn==='chute'&&charging.jmp&&state==='rally'&&actFor('chute',mode())==='bloqueio'){blockNow(true);return}
   if(btn==='chute'&&state==='rally'&&isAimAct()){charging.aim=true;charging.aimType='atk';ATK.bx=5.4;ATK.bz=bestAim(teams[1]);ATK.x=ATK.bx;ATK.z=ATK.bz}
   else if(btn==='passe'&&state==='rally'&&['levantada','recepcao'].includes(actFor('passe',mode()))){charging.aim=true;charging.aimType='set';charging.setAct=actFor('passe',mode());const c0=ctrl||teams[0][0];ATK.x=-1.2;ATK.z=clamp(c0.z*.7,-3.5,3.5)}}
