@@ -181,6 +181,12 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 #sel nav button{min-height:38px;padding:0 14px;border-radius:19px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:15px}
 #sel nav button.sel{background:var(--y);color:var(--navy);border-color:var(--y)}
 #sel nav button[data-t="1"].sel{background:#2d7ff9;color:#fff;border-color:#2d7ff9}
+#uniRow{display:flex;align-items:center;gap:8px;padding:8px 14px 0;flex-wrap:wrap;font-size:15px;font-weight:700}
+#uniRow button{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0;position:relative;overflow:hidden}
+#uniRow button i{position:absolute;left:0;right:0;bottom:0;height:38%}
+#uniRow button.sel{border-color:#fff;box-shadow:0 0 0 2px var(--y)}
+#uniRow button.orig{background:conic-gradient(#e0322f 0 25%,#2d7ff9 0 50%,#22a35a 0 75%,#ffd23f 0)}
+#uniRow .un{opacity:.75;font-weight:600;font-size:14px}
 #selGrid{overflow:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
 .ath{position:relative;border-radius:12px;background:rgba(255,255,255,.07);border:3px solid transparent;padding:6px 6px 8px;color:#fff;font:inherit;text-align:left;display:flex;flex-direction:column;gap:3px}
 .ath img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#163a5f;display:block}
@@ -219,6 +225,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 </style>
 <div id="sel" class="ov"><div class="cbox">
   <header><h2>Escolha os atletas</h2><nav id="selTabs"><button data-t="0" class="sel">Sua dupla</button><button data-t="1">Dupla da CPU</button></nav><button class="x" id="selClose" aria-label="Voltar">✕</button></header>
+  <div id="uniRow"></div>
   <div id="selGrid"></div>
   <footer><div class="sum" id="selSum"></div><button class="ghost" id="selRnd">🎲 Sortear CPU</button><button class="cta" id="selGo">COMEÇAR</button></footer>
 </div></div>
@@ -496,10 +503,18 @@ const ROSTER=[
   {id:'ch31',file:'atleta_ch31.json',nome:'Professor',at:{vel:.97,salto:.95,prec:.8,forca:.92,estilo:'tecnico'}},
   {id:'ch42',file:'atleta_ch42.json',nome:'Tatu',at:{vel:1.06,salto:1,prec:.9,forca:1.03,estilo:'forte'}}];
 const RID=id=>ROSTER.find(a=>a.id===id);
+// uniformes: a camisa e o short de cada atleta são recoloridos na textura (máscaras feitas a partir das peças de roupa)
+const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul',nome:'Azul',top:'#2d7ff9',bot:'#f2f2f2'},{id:'verde',nome:'Verde',top:'#22a35a',bot:'#f2f2f2'},
+  {id:'vermelho',nome:'Vermelho',top:'#e0322f',bot:'#1c1c1c'},{id:'laranja',nome:'Laranja',top:'#ff8a1f',bot:'#0a1d33'},{id:'branco',nome:'Branco',top:'#f4f4f4',bot:'#0a1d33'},
+  {id:'preto',nome:'Preto',top:'#232323',bot:'#232323'},{id:'orig',nome:'Roupa original'}];
+const UID=id=>UNIS.find(u=>u.id===id)||UNIS[0];
+const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.png',Bottommat:'mask_j2_Bottommat.png'},ch08:{Ch08_body1:'mask_ch08_Ch08_body1.png'},
+  ch12:{Ch12_body:'mask_ch12_Ch12_body.png'},ch28:{Ch28_body:'mask_ch28_Ch28_body.png'},ch31:{Ch31_body:'mask_ch31_Ch31_body.png'},ch42:{Ch42_Body:'mask_ch42_Ch42_Body.png'}};
 const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo'};
 const rt=(v,a,b,inv)=>Math.round(clamp(inv?(b-v)/(b-a):(v-a)/(b-a),0,1)*29+68);
 const RAT=a=>{const r={VEL:rt(a.vel,.95,1.1),SAL:rt(a.salto,.93,1.13),PRE:rt(a.prec,.78,1.1,true),FOR:rt(a.forca,.9,1.15)};r.OVR=Math.round((r.VEL+r.SAL+r.PRE+r.FOR)/4);return r};
 (function(){const S=cfg.sel,ok=S&&[...(S.t0||[]),...(S.t1||[])].length===4&&new Set([...S.t0,...S.t1]).size===4&&[...S.t0,...S.t1].every(RID);
+  if(!cfg.uni||!cfg.uni.length)cfg.uni=['amarelo','azul'];
   if(!ok){const o=ROSTER.map(a=>a.id).filter(i=>i!=='j1'&&i!=='j2').sort(()=>Math.random()-.5);cfg.sel={t0:['j1','j2'],t1:[o[0],o[1]]}}})();
 function applyAttrs(){for(const p of all){const a=RID(cfg.sel['t'+p.team][p.idx]);p.at=a.at;p.name=a.nome}}
 applyAttrs();
@@ -956,11 +971,33 @@ function loadChar(id){
   return LOADP[id]=Promise.all([ANIMP,fetch(RID(id).file).then(r=>{if(!r.ok)throw new Error(RID(id).file+' '+r.status);return r.json()})]).then(([_,j])=>{const bin=atob(j.glb),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
     return new Promise((res,rej)=>gl.parse(buf.buffer,'',g=>{CH[id]=prepChar(g);res(CH[id])},rej))}).catch(e=>{delete LOADP[id];throw e});
 }
+const UTEX={},IMGP={};
+const loadImg=src=>IMGP[src]||(IMGP[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{delete IMGP[src];rej(new Error(src))};i.src=src}));
+const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+// pinta a roupa na textura: mantém as dobras e sombras (luminância) e troca a cor
+async function uniTex(id,matName,orig,uni){
+  const key=id+'|'+matName+'|'+uni.id;if(UTEX[key])return UTEX[key];
+  const img=orig.image,W=img.width,H=img.height,mk=await loadImg(MASKS[id][matName]);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);const D=x.getImageData(0,0,W,H),d=D.data;
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d');x2.drawImage(mk,0,0,W,H);const M=x2.getImageData(0,0,W,H).data;
+  const sum=[0,0],cnt=[0,0];for(let i=0;i<d.length;i+=16){const ch=M[i]>127?0:M[i+1]>127?1:-1;if(ch<0)continue;sum[ch]+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;cnt[ch]++}
+  const mean=[sum[0]/Math.max(1,cnt[0]),sum[1]/Math.max(1,cnt[1])],col=[hexRGB(uni.top),hexRGB(uni.bot)];
+  for(let i=0;i<d.length;i+=4){const ch=M[i]>127?0:M[i+1]>127?1:-1;if(ch<0)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11,k=Math.max(.32,Math.min(1.22,.86+(l-mean[ch])/255*1.5)),C=col[ch];
+    d[i]=Math.min(255,C[0]*k);d[i+1]=Math.min(255,C[1]*k);d[i+2]=Math.min(255,C[2]*k)}
+  x.putImageData(D,0,0);const t=new THREE.CanvasTexture(c);t.flipY=orig.flipY;t.encoding=orig.encoding;t.wrapS=orig.wrapS;t.wrapT=orig.wrapT;t.anisotropy=orig.anisotropy;
+  return UTEX[key]=t}
+async function dressPlayer(p){
+  if(!p.rig)return;const id=p.charId,uni=UID(cfg.uni[p.team]),mats=[];
+  p.rig.inner.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(MASKS[id]&&MASKS[id][m.name]&&!mats.includes(m))mats.push(m)})});
+  for(const m of mats){if(!m.userData.orig)m.userData.orig=m.map;const o=m.userData.orig;if(!o||!o.image)continue;
+    try{m.map=uni.id==='orig'?o:await uniTex(id,m.name,o,uni)}catch(e){console.warn('uniforme',e);m.map=o}m.needsUpdate=true}
+  if(uni.top)p.m.tr.material.color.set(uni.top);else p.m.tr.material.color.set(p.team?0x2d7ff9:0xffd23f);
+}
 // carrega os 4 atletas escolhidos e veste cada jogador; onProg recebe 0..1
 function loadTeams(onProg){
   const ids=[...cfg.sel.t0,...cfg.sel.t1];let n=0;const tick=()=>{onProg&&onProg(++n/ids.length)};
   return Promise.all(ids.map(id=>loadChar(id).then(c=>{tick();return c}))).then(()=>{
-    for(const p of all){const id=cfg.sel['t'+p.team][p.idx];if(p.charId!==id){attachRig(p,CH[id]);p.charId=id}}applyAttrs();RIG.ok=true});
+    for(const p of all){const id=cfg.sel['t'+p.team][p.idx];if(p.charId!==id){attachRig(p,CH[id]);p.charId=id}}applyAttrs();RIG.ok=true;return Promise.all(all.map(dressPlayer))});
 }
 function loadRig(){
   if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return;
@@ -983,6 +1020,10 @@ function renderSel(){
     b.onclick=()=>pickAth(a.id);g.appendChild(b)}
   const nm=i=>RID(i).nome;$('selSum').innerHTML=`<b>Você:</b> ${nm(S.t0[0])} + ${nm(S.t0[1])} &nbsp;·&nbsp; <em>CPU:</em> ${nm(S.t1[0])} + ${nm(S.t1[1])}`;
   document.querySelectorAll('#selTabs button').forEach(x=>x.classList.toggle('sel',+x.dataset.t===selT));
+  const u=$('uniRow'),cur=cfg.uni[selT];u.innerHTML='<span>Uniforme:</span>';
+  for(const U of UNIS){const b=document.createElement('button');b.type='button';b.title=U.nome;b.setAttribute('aria-label','Uniforme '+U.nome);if(U.id==='orig')b.className='orig';else{b.style.background=U.top;b.innerHTML=`<i style="background:${U.bot}"></i>`}
+    if(U.id===cur)b.classList.add('sel');b.onclick=()=>{cfg.uni[selT]=U.id;if(U.id!=='orig'&&cfg.uni[1-selT]===U.id)cfg.uni[1-selT]=UNIS.find(x=>x.id!==U.id&&x.id!=='orig'&&x.id!==cfg.uni[selT]).id;saveCfg();renderSel()};u.appendChild(b)}
+  const s2=document.createElement('span');s2.className='un';s2.textContent=UID(cur).nome+(cur!=='orig'&&UID(cfg.uni[1-selT]).id!=='orig'?` · adversário: ${UID(cfg.uni[1-selT]).nome}`:'');u.appendChild(s2);
 }
 // toca num atleta: entra na dupla da aba aberta (substitui o 2º; tocando num já escolhido, ele vira o 1º)
 function pickAth(id){const S=cfg.sel,mine=S['t'+selT],other=S['t'+(1-selT)];
