@@ -192,7 +192,8 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 .ath img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#163a5f;display:block}
 .ath .nm{font-weight:800;font-size:18px;line-height:1.05;display:flex;justify-content:space-between;align-items:baseline;gap:4px}
 .ath .nm i{font-style:normal;color:var(--y);font-size:20px}
-.ath .es{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.ath .es{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.03em;line-height:1.15}
+.ath .es2{font-size:11.5px;opacity:.7;line-height:1.1;margin-bottom:2px}
 .ath .br{display:grid;grid-template-columns:30px 1fr 20px;align-items:center;gap:4px;font-size:11px;opacity:.9}
 .ath .br s{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.15);position:relative;overflow:hidden;text-decoration:none}
 .ath .br s u{position:absolute;inset:0 auto 0 0;background:#7fd1ff;border-radius:3px}
@@ -495,20 +496,20 @@ const mate=p=>teams[p.team][1-p.idx];
 all.forEach(p=>p.at=ATTR[p.team][p.idx]);
 // elenco: cada atleta tem visual (arquivo), apelido e atributos próprios (prec menor = mais preciso)
 const ROSTER=[
-  {id:'iceman',file:'atleta_iceman.json',model:'iceman',nome:'Gelo',at:{vel: 1.09, 'salto': 1.13, 'prec': 0.818, 'forca': 1.15, 'estilo': 'agressivo'}},
-  {id:'indio',file:'atleta_indio.json',model:'indio',nome:'Cacique',at:{vel: 1.097, 'salto': 1.126, 'prec': 0.802, 'forca': 1.145, 'estilo': 'forte'}},
-  {id:'tata',file:'atleta_tata.json',model:'tata',nome:'Tata',at:{vel: 1.092, 'salto': 1.099, 'prec': 0.78, 'forca': 1.112, 'estilo': 'tecnico'}},
-  {id:'guibr',file:'atleta_gaucho.json',model:'gaucho',nome:'Gui Brasil',at:{vel: 1.084, 'salto': 1.125, 'prec': 0.826, 'forca': 1.139, 'estilo': 'agressivo'}},
-  {id:'sandry',file:'atleta_sandry.json',model:'sandry',nome:'Sandry',at:{vel: 1.037, 'salto': 1.074, 'prec': 0.921, 'forca': 1.08, 'estilo': 'agressivo'}},
-  {id:'brasa',file:'atleta_cacau.json',model:'cacau',nome:'Brasa',at:{vel: 1.025, 'salto': 1.04, 'prec': 0.923, 'forca': 1.063, 'estilo': 'forte'}},
-  {id:'zeroum',file:'atleta_zeroum.json',model:'zeroum',nome:'Zero Um',at:{vel: 1.05, 'salto': 1.037, 'prec': 0.887, 'forca': 1.027, 'estilo': 'pingo'}},
-  {id:'porto',file:'atleta_porto.json',model:'porto',nome:'Porto',at:{vel: 1.054, 'salto': 1.061, 'prec': 0.865, 'forca': 1.051, 'estilo': 'tecnico'}},
-  {id:'begas',file:'atleta_begas.json',model:'begas',nome:'Begas',at:{vel: 1.046, 'salto': 1.076, 'prec': 0.886, 'forca': 1.102, 'estilo': 'forte'}},
-  {id:'et',file:'atleta_paredao.json',model:'paredao',nome:'Alien',at:{vel: 1.022, 'salto': 1.061, 'prec': 0.966, 'forca': 1.049, 'estilo': 'agressivo'}},
-  {id:'binha',file:'atleta_raposa.json',model:'raposa',nome:'Binha',at:{vel: 1.025, 'salto': 0.998, 'prec': 0.966, 'forca': 0.97, 'estilo': 'pingo'}},
-  {id:'titio',file:'atleta_titio.json',model:'titio',nome:'Titio',at:{vel: 1.016, 'salto': 1.03, 'prec': 0.831, 'forca': 1.035, 'estilo': 'pingo'}},
-  {id:'tutu',file:'atleta_tutu.json',model:'tutu',nome:'Tutu',at:{vel: 1.031, 'salto': 1.027, 'prec': 0.926, 'forca': 1.006, 'estilo': 'tecnico'}},
-  {id:'edu',file:'atleta_edu.json',model:'edu',nome:'Edu',at:{vel: 1.008, 'salto': 1.024, 'prec': 0.969, 'forca': 1.037, 'estilo': 'forte'}}];
+  {id:'iceman',file:'atleta_iceman.json',model:'iceman',nome:'Gelo',at:{"vel": 1.1, "salto": 1.115, "prec": 0.78, "forca": 1.114, "estilo": "tecnico", "esp": "pingo", "fis": "veloz", "lado": "E", "alt": 1.84, "altInfo": true}},
+  {id:'indio',file:'atleta_indio.json',model:'indio',nome:'Cacique',at:{"vel": 1.1, "salto": 1.13, "prec": 0.817, "forca": 1.149, "estilo": "agressivo", "esp": "shark", "fis": "veloz", "lado": "D", "alt": 1.82, "altInfo": true}},
+  {id:'tata',file:'atleta_tata.json',model:'tata',nome:'Tata',at:{"vel": 1.076, "salto": 1.12, "prec": 0.815, "forca": 1.15, "estilo": "forte", "esp": "shark", "fis": "resistente", "lado": "D", "alt": 1.82, "altInfo": true}},
+  {id:'guibr',file:'atleta_gaucho.json',model:'gaucho',nome:'Gui Brasil',at:{"vel": 1.1, "salto": 1.116, "prec": 0.786, "forca": 1.115, "estilo": "defensor", "esp": "shark", "fis": "veloz", "lado": "E", "alt": 1.8, "altInfo": true}},
+  {id:'sandry',file:'atleta_sandry.json',model:'sandry',nome:'Sandry',at:{"vel": 1.039, "salto": 1.081, "prec": 0.916, "forca": 1.089, "estilo": "agressivo", "esp": "shark", "fis": "resistente", "lado": "E", "alt": 1.8, "altInfo": false}},
+  {id:'brasa',file:'atleta_cacau.json',model:'cacau',nome:'Brasa',at:{"vel": 1.043, "salto": 1.04, "prec": 0.936, "forca": 1.055, "estilo": "forte", "esp": "shark", "fis": "veloz", "lado": "D", "alt": 1.8, "altInfo": false}},
+  {id:'zeroum',file:'atleta_zeroum.json',model:'zeroum',nome:'Zero Um',at:{"vel": 1.029, "salto": 1.067, "prec": 0.938, "forca": 1.072, "estilo": "agressivo", "esp": "shark", "fis": "resistente", "lado": "D", "alt": 1.8, "altInfo": false}},
+  {id:'porto',file:'atleta_porto.json',model:'porto',nome:'Porto',at:{"vel": 1.064, "salto": 1.068, "prec": 0.892, "forca": 1.09, "estilo": "forte", "esp": "shark", "fis": "veloz", "lado": "D", "alt": 1.8, "altInfo": false}},
+  {id:'begas',file:'atleta_begas.json',model:'begas',nome:'Begas',at:{"vel": 1.05, "salto": 1.095, "prec": 0.894, "forca": 1.106, "estilo": "agressivo", "esp": "pingo", "fis": "resistente", "lado": "E", "alt": 1.81, "altInfo": true}},
+  {id:'et',file:'atleta_paredao.json',model:'paredao',nome:'Alien',at:{"vel": 1.048, "salto": 1.032, "prec": 0.885, "forca": 1.01, "estilo": "tecnico", "esp": "pingo", "fis": "veloz", "lado": "D", "alt": 1.8, "altInfo": false}},
+  {id:'binha',file:'atleta_raposa.json',model:'raposa',nome:'Binha',at:{"vel": 1.022, "salto": 0.998, "prec": 0.94, "forca": 0.967, "estilo": "tecnico", "esp": "pingo", "fis": "veloz", "lado": "E", "alt": 1.88, "altInfo": true}},
+  {id:'titio',file:'atleta_titio.json',model:'titio',nome:'Titio',at:{"vel": 0.99, "salto": 1.043, "prec": 0.874, "forca": 1.037, "estilo": "tecnico", "esp": "aguia", "fis": "resistente", "lado": "D", "alt": 1.8, "altInfo": false}},
+  {id:'tutu',file:'atleta_tutu.json',model:'tutu',nome:'Tutu',at:{"vel": 1.033, "salto": 1.027, "prec": 0.958, "forca": 1.038, "estilo": "forte", "esp": "shark", "fis": "veloz", "lado": "D", "alt": 1.8, "altInfo": false}},
+  {id:'edu',file:'atleta_edu.json',model:'edu',nome:'Edu',at:{"vel": 1.008, "salto": 1.016, "prec": 0.918, "forca": 1.002, "estilo": "tecnico", "esp": "cabecada", "fis": "resistente", "lado": "E", "alt": 1.8, "altInfo": false}}];
 const RID=id=>ROSTER.find(a=>a.id===id);
 // uniformes: a camisa e o short de cada atleta são recoloridos na textura (máscaras feitas a partir das peças de roupa)
 const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul',nome:'Azul',top:'#2d7ff9',bot:'#f2f2f2'},{id:'verde',nome:'Verde',top:'#22a35a',bot:'#f2f2f2'},
@@ -524,13 +525,14 @@ const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.p
   raposa:{'Human.drednicolson_short-tail_camo_tee':'mask_raposa_top.png','Human.elvs_swimwear_micro_shorts':'mask_raposa_bot.png'}};
 {const TOPS={iceman:'elvs_male_logo_tshirt1',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_logo_tshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',indio:null,porto:null};
   for(const m in TOPS){const o={'Human.elvs_swimwear_micro_shorts':'mask_bot.png'};if(TOPS[m])o['Human.'+TOPS[m]]='mask_top.png';MASKS[m]=o}}
-const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',pingo:'Pingueiro'};
+const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',defensor:'Defensor',pingo:'Pingueiro'};
+const ESPN={pingo:'Pingo',shark:'Shark',aguia:'Voo da Águia',cabecada:'Cabeçada'},FISN={veloz:'Veloz',resistente:'Resistente'};
 const rt=(v,a,b,inv)=>Math.round(clamp(inv?(b-v)/(b-a):(v-a)/(b-a),0,1)*29+68);
 const RAT=a=>{const r={VEL:rt(a.vel,.95,1.1),SAL:rt(a.salto,.93,1.13),PRE:rt(a.prec,.78,1.1,true),FOR:rt(a.forca,.9,1.15)};r.OVR=Math.round((r.VEL+r.SAL+r.PRE+r.FOR)/4);return r};
 (function(){const S=cfg.sel,ok=S&&[...(S.t0||[]),...(S.t1||[])].length===4&&new Set([...S.t0,...S.t1]).size===4&&[...S.t0,...S.t1].every(RID);
   if(!cfg.uni||!cfg.uni.length)cfg.uni=['amarelo','azul'];
   if(!ok){const o=ROSTER.map(a=>a.id).filter(i=>i!=='iceman'&&i!=='indio').sort(()=>Math.random()-.5);cfg.sel={t0:['iceman','indio'],t1:[o[0],o[1]]}}})();
-function applyAttrs(){for(const p of all){const a=RID(cfg.sel['t'+p.team][p.idx]);p.at=a.at;p.name=a.nome}}
+function applyAttrs(){for(const p of all){const a=RID(cfg.sel['t'+p.team][p.idx]);p.at=a.at;p.name=a.nome;if(p.rig){const k=(a.at.alt||1.8)/1.8;p.rig.inner.scale.setScalar(p.rig.bs*k);p.rig.inner.position.y=p.rig.by*k}}}
 applyAttrs();
 
 // bola de futevôlei: triângulos alternados (padrão estrela), branca e preta ou verde-limão e preta
@@ -584,7 +586,7 @@ function onTraj(){
     if(R===1){const out=Math.abs(pred.lx)>HX+.5||Math.abs(pred.lz)>HZ+.5;if(out&&Math.random()<D().leave)next[R].leave=true}}
   next[1-R]=null;
   const o=teams[1-R];blockerIdx[1-R]=Math.abs(o[0].x)<=Math.abs(o[1].x)?0:1;
-  if(R===1&&lastTeam===1&&touches[1]===2&&Math.random()<D().shk+(next[1].at.estilo==='agressivo'?.15:0)){next[1].planShark=true;next[1].planFinta=Math.random()<(next[1].at.estilo==='tecnico'?.35:.12)}
+  if(R===1&&lastTeam===1&&touches[1]===2&&Math.random()<D().shk+(next[1].at.estilo==='agressivo'?.15:0)+(next[1].at.esp==='shark'?.2:next[1].at.esp==='shark'?0:-.1)){next[1].planShark=true;next[1].planFinta=Math.random()<(next[1].at.estilo==='tecnico'?.35:.12)}
   if(R===0&&cfg.team==='cpu'&&next[0]!==teams[0][0]&&lastTeam===0&&touches[0]===2&&Math.random()<.55)next[0].planShark=true;
   if(R===1&&lastTeam===0&&ball.p.x<0&&ball.v.x>0){
     const tn=(0-ball.p.x)/ball.v.x,yn=ball.p.y+ball.v.y*tn-.5*G*tn*tn,zn=ball.p.z+ball.v.z*tn;
@@ -666,6 +668,9 @@ function doHit(p,act,variant,power,aimZ,combo){
       else{tx=-s*(4.4+1.8*power);spd=(atk?12:10)+7*power;name=name||(atk?'Ataque':'Devolveu de primeira')}
     }
     if(p.jumpKind==='head'&&part==='cabeça'&&spd){spd+=3;name=name==='Ataque'?'Cabeçada':name}
+    {const sp=p.at.esp,isSp=!own&&((sp==='shark'&&part==='shark')||(sp==='pingo'&&(variant==='back'||part==='finta'))||(sp==='aguia'&&part==='aguia')||(sp==='cabecada'&&part==='cabeça'));
+      if(isSp){err*=.6;if(spd)spd*=1.08;p.specHit=true}}
+    if(p.at.lado){const strong=(p.z*laneSign(p))>-.3;err*=strong?.92:1.1}
     if(power>.9)err+=(power-.9)*14;
     if(spd)spd*=p.at.forca;
     if(TGT&&!serve&&part!=='bicicleta'){tx=-s*Math.abs(TGT.x);tz=TGT.z;err*=.75}TGT=null;
@@ -692,7 +697,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   if(!own&&!serve&&pred){const d0=D();for(const q of teams[1-T]){const d=Math.hypot(q.x-pred.lx,q.z-pred.lz);q.react=now+d0.read+(d>3.5?.3:d>2?.15:0)+(part==='cabeça'?.1:0)+(variant==='back'||variant==='up'?.12:0)}}
 }
 function startDive(p){if(p.diving>0||p.stun>0||p.jumping)return;const tx=pred&&recv===p.team?pred.x:ball.p.x,tz=pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
-function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
+function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
 
 /* ---------- ponto / saque ---------- */
 function fault(w,why){point(w,why)}
@@ -709,10 +714,11 @@ function point(w,why){
 function place(p,x,z){if(p.rig)p.rig.one=null;Object.assign(p,{celeb:null,ret:false,x,z,vx:0,vz:0,y:0,vy:0,jumping:false,jumpKind:'',diving:0,stun:0,anim:null,blockAt:0,leave:false,planShark:false});p.face=x<0?Math.PI/2:-Math.PI/2;p.home={x,z}}
 let aiServeAt=0;
 function setupServe(){
+  for(const q of all)q.stam=Math.min(1,(q.stam??1)+.2);
   state='serve';stateT=0;ball.live=false;touches=[0,0];lastTeam=-1;lastP=null;queued=null;pred=null;recv=-1;next=[null,null];
-  const T=serving,s=sideS(T),srv=teams[T][serverIdx[T]],mt=mate(srv),sz=srv.idx?1.6:-1.6;
+  const T=serving,s=sideS(T),srv=teams[T][serverIdx[T]],mt=mate(srv),sz=laneSign(srv)*1.6;
   place(srv,s*9.7,sz);place(mt,s*4.2,-sz*.9);
-  const r=teams[1-T];place(r[0],-s*5.6,-2.1);place(r[1],-s*5.6,2.1);
+  const r=teams[1-T];place(r[0],-s*5.6,laneSign(r[0])*2.1);place(r[1],-s*5.6,laneSign(r[1])*2.1);
   ball.p.set(srv.x-s*.45,.24,srv.z);ball.v.set(0,0,0);
   ctrl=cfg.team==='cpu'?teams[0][0]:T===0?srv:(ctrl&&ctrl.team===0?ctrl:teams[0][0]);
   aiServeAt=rnd(1.4,2.2);
@@ -755,7 +761,7 @@ function reflexDefense(){
     const hd=Math.hypot(ball.p.x-p.x,ball.p.z-p.z),h=ball.p.y-p.y;
     if(hd>.8||h<.1||h>1.95)continue;
     p.rTry=HITID;
-    const ready=R===0&&p===ctrl&&!!queued,chance=R===0?(ready?.85:.55):({facil:.35,normal:.5,dificil:.65}[cfg.diff]||.5);
+    const ready=R===0&&p===ctrl&&!!queued,chance=(R===0?(ready?.85:.55):({facil:.35,normal:.5,dificil:.65}[cfg.diff]||.5))+(p.at.estilo==='defensor'?.15:0);
     if(Math.random()>chance)continue;
     ERRM=ready?1.2:2.2;doHit(p,'recepcao',ready?queued.variant:'tap',ready?.45:.3,0);
     call(ready?'Defendeu!':'Rebateu no corpo!',true);return true;
@@ -770,7 +776,7 @@ function checkContacts(){
     if(lastTeam===T&&touches[T]>=3)continue;
     if(ball.p.x*sideS(T)<-.05)continue;
     const hd=Math.hypot(ball.p.x-p.x,ball.p.z-p.z),dv=p.diving>0,sh=p.jumpKind==='shark';
-    const reach=dv?1.6:sh?1.1:.95,lo=p.y+(sh?1.3:.06),hi=p.y+(dv?.85:sh?2.55:1.95);
+    const ah=((p.at&&p.at.alt)||1.8)-1.8,reach=(dv?1.6:sh?1.1:.95)+ah*.5,lo=p.y+(sh?1.3:.06),hi=p.y+(dv?.85:sh?2.55:1.95)+ah;
     if(hd>reach||ball.p.y<lo||ball.p.y>hi||ball.v.y>1.2)continue;
     if(!dv&&!sh){const tt=lastTeam===T?touches[T]:0,a=(T===0&&p===ctrl&&queued)?queued.act:(tt===0?'recepcao':tt===1?'levantada':'ataque');const wantH=contactH(p,a);const away=(ball.p.x-p.x)*ball.v.x+(ball.p.z-p.z)*ball.v.z>0;if(ball.p.y>p.y+wantH&&!(away&&hd>reach*.7))continue}
     if(T===1||p!==ctrl){if(!p.leave)aiHit(p)}
@@ -786,6 +792,7 @@ function contactH(p,act){
   if(p.team===0&&p===ctrl&&queued&&queued.wantH&&queued.act===act)return queued.wantH;
   const vx=ball.v.x,vz=ball.v.z,hs2=vx*vx+vz*vz;
   if(hs2>9){const t=((p.x-ball.p.x)*vx+(p.z-ball.p.z)*vz)/hs2;if(t>0){const y=ball.p.y+ball.v.y*t-.5*G*t*t-p.y;if(y>.2&&y<2.05)return y}}
+  if(act==='ataque'&&p.at&&p.at.esp==='cabecada'&&Math.abs(p.x)<3.2)return 1.8;
   const k=act==='ataque'?(Math.abs(p.x)<3?'ataqueRede':'ataqueFundo'):act;const arr=PREF[k]||[1.1];return arr[Math.floor((p.rr||0)*arr.length)];
 }
 const WANT={recepcao:[.3,.7,1.1,1.1],levantada:[1.1,1.15,1.45,1.8],ataque:[.35,.4,1.1],devolver:[.35,1.1],toque:[1.1]};
@@ -796,8 +803,9 @@ function aiHit(p){
   else{
     let v='tap',combo=null;
     if(p.jumpKind==='shark'){v='down';if(p.planFinta)combo='finta'}
-    else{const W=p.at.estilo==='agressivo'?[['tap',.22],['fwd',.33],['up',.1],['back',.1],['ombro',.12],['rasante',.13]]:p.at.estilo==='pingo'?[['tap',.14],['fwd',.1],['up',.16],['back',.46],['ombro',.08],['rasante',.06]]:p.at.estilo==='tecnico'?[['tap',.18],['fwd',.14],['up',.2],['back',.24],['ombro',.12],['rasante',.12]]:[['tap',.3],['fwd',.25],['up',.15],['back',.15],['ombro',.08],['rasante',.07]];
-      let r=Math.random();for(const [k,w] of W){if((r-=w)<=0){v=k;break}}if(v==='ombro'||v==='rasante'){combo=v;v='fwd'}}
+    else{const W=p.at.estilo==='agressivo'?[['tap',.22],['fwd',.33],['up',.1],['back',.1],['ombro',.12],['rasante',.13]]:(p.at.estilo==='pingo'||p.at.esp==='pingo')?[['tap',.14],['fwd',.1],['up',.16],['back',.46],['ombro',.08],['rasante',.06]]:p.at.estilo==='tecnico'?[['tap',.18],['fwd',.14],['up',.2],['back',.24],['ombro',.12],['rasante',.12]]:[['tap',.3],['fwd',.25],['up',.15],['back',.15],['ombro',.08],['rasante',.07]];
+      let r=Math.random();for(const [k,w] of W){if((r-=w)<=0){v=k;break}}if(v==='ombro'||v==='rasante'){combo=v;v='fwd'}
+      if(p.at.esp==='aguia'&&Math.random()<.3){combo='aguia';v='down'}}
     doHit(p,'ataque',v,rnd(.5,.96),bestAim(teams[1-T]),combo);
   }
 }
@@ -811,15 +819,16 @@ function roleTarget(p){
   if(recv===T){
     if(p===next[T]){if(p.leave)return{x:s*5.5,z:p.z*.5};const atk=lastTeam===T&&touches[T]===2;return{x:pred.x+(atk?s*(p.planShark?.55:.7):0),z:pred.z}}
     const t=lastTeam===T?touches[T]:0;
-    if(t===0)return{x:s*1.9,z:clamp(pred.z*.4+(i?.6:-.6),-3,3)};
+    if(t===0)return{x:s*1.9,z:clamp(pred.z*.4+laneSign(p)*.6,-3,3)};
     if(t===1)return{x:s*2.4,z:clamp(pred.z+(pred.z>0?-1.3:1.3),-3.6,3.6)};
     return{x:s*4.6,z:clamp(-pred.z*.4,-3,3)};
   }
   const ot=lastTeam===1-T?touches[1-T]:0;
   if(ot>=1){if(i===blockerIdx[T])return{x:s*.75,z:clamp(ball.p.z*.8,-3.8,3.8)};return{x:s*6,z:clamp(ball.p.z*.35,-2.8,2.8)}}
-  return{x:s*5.6,z:i?2.1:-2.1};
+  return{x:s*5.6,z:laneSign(p)*2.1};
 }
-const lane=p=>p.idx?2.25:-2.25;
+function laneSign(p){const a=(p.at&&p.at.lado)||(p.idx?'D':'E'),m=mate(p),b=(m.at&&m.at.lado)||(m.idx?'D':'E');let L=a;if(a===b&&p.idx===1)L=a==='E'?'D':'E';const left=p.team===0?-1:1;return L==='E'?left:-left}
+const lane=p=>laneSign(p)*2.25;
 function midSpot(p){return{x:sideS(p.team)*4.5,z:lane(p)}}
 function accel(p,vx,vz,dt){const a=Math.min(1,dt*9);p.vx+=(vx-p.vx)*a;p.vz+=(vz-p.vz)*a}
 function seek(p,t,max,dt){const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);let vx=0,vz=0;if(d>.06){const sp=Math.min(max*(d>2.5?(p.team===1?1.15:1.3):1),d*4.5);vx=dx/d*sp;vz=dz/d*sp}accel(p,vx,vz,dt)}
@@ -833,7 +842,7 @@ function updPlayer(p,dt){
   else{
     const tgt=roleTarget(p);
     if(p===ctrl){
-      const aiming=charging&&charging.aim,j=aiming?{x:0,y:0}:joy(),mag=Math.hypot(j.x,j.y),analog=!!(input.jx||input.jy||input.gx||input.gy),max=((analog?mag>.9:false)||input.sprint||input.gsprint?6.3:4.5)*p.at.vel;
+      const aiming=charging&&charging.aim,j=aiming?{x:0,y:0}:joy(),mag=Math.hypot(j.x,j.y),analog=!!(input.jx||input.jy||input.gx||input.gy),max=((analog?mag>.9:false)||input.sprint||input.gsprint?6.3:4.5)*p.at.vel*(.9+.1*(p.stam??1));
       if(mag>.12)p.ret=false;
       if(p.ret&&p!==next[T]){const t2=midSpot(p);seek(p,t2,4.8,dt);if(dist(p,t2)<.3)p.ret=false}
       else if(mag>.12){const B=camBasis();let dvx=(B.rx*j.x+B.fx*j.y)*max,dvz=(B.rz*j.x+B.fz*j.y)*max;
@@ -841,9 +850,11 @@ function updPlayer(p,dt){
         accel(p,dvx,dvz,dt)}
       else if((cfg.assist||aiming)&&p===next[T]&&state==='rally')seek(p,tgt,5.4,dt);
       else accel(p,0,0,dt);
-    }else if(now>=p.react)seek(p,tgt,(T===1?D().spd:4.8)*p.at.vel,dt);
+    }else if(now>=p.react)seek(p,tgt,(T===1?D().spd:4.8)*p.at.vel*(.9+.1*(p.stam??1)),dt);
     else{p.vx*=Math.pow(.4,dt);p.vz*=Math.pow(.4,dt)}
   }
+  {const sp2=Math.hypot(p.vx,p.vz),res=p.at&&p.at.fis==='resistente';p.stam=p.stam??1;
+    p.stam=clamp(p.stam+(sp2>4.6?-dt*(res?.02:.045):dt*.02),0,1)}
   p.x+=p.vx*dt;p.z+=p.vz*dt;
   if(s*p.x<.3)p.x=s*.3;p.x=clamp(p.x,-13,13);p.z=clamp(p.z,-7,7);
   if(p.jumping&&p.blockGlide){const g=p.blockGlide,dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz),st=Math.min(d,9*dt);if(d>.02){p.x+=dx/d*st;p.z+=dz/d*st}}
@@ -957,7 +968,7 @@ function attachRig(p,ch){
   // o modelo veio com o esqueleto repetido por peça de roupa: as cópias seguem o esqueleto principal
   const grp={};clone.traverse(o=>{if(o.isBone){const b=o.name.replace(/_\d+$/,'');(grp[b]=grp[b]||[]).push(o)}});
   const dups=[];for(const b in grp){const main=grp[b].find(o=>o.name===b);if(!main)continue;for(const o of grp[b])if(o!==main)dups.push([main,o,b==='mixamorigHips'])}
-  p.rig={mixer,acts,one:null,dups,inner};
+  p.rig={mixer,acts,one:null,dups,inner,bs:ch.scale,by:-ch.minY*ch.scale};
 }
 function playOne(p,name,dur,from,ts){
   const r=p.rig;if(!r||!r.acts[name])return;const A=r.acts[name].a;
@@ -1029,7 +1040,7 @@ function renderSel(){
   const g=$('selGrid');g.innerHTML='';const S=cfg.sel;
   for(const a of ROSTER){const r=RAT(a.at),in0=S.t0.indexOf(a.id),in1=S.t1.indexOf(a.id);
     const b=document.createElement('button');b.type='button';b.className='ath'+(in0>=0?' t0':in1>=0?' t1':'')+((selT===0?in1:in0)>=0?' lock':'');
-    b.innerHTML=`<img src="por_${a.id}.jpg" alt="">${in0>=0||in1>=0?`<span class="tag">${in0>=0?'VOCÊ '+(in0+1):'CPU '+(in1+1)}</span>`:''}<div class="nm">${a.nome}<i>${r.OVR}</i></div><div class="es">${ESTN[a.at.estilo]}</div>`+
+    b.innerHTML=`<img src="por_${a.id}.jpg" alt="">${in0>=0||in1>=0?`<span class="tag">${in0>=0?'VOCÊ '+(in0+1):'CPU '+(in1+1)}</span>`:''}<div class="nm">${a.nome}<i>${r.OVR}</i></div><div class="es">${ESTN[a.at.estilo]} · ${ESPN[a.at.esp]||''}</div><div class="es2">${FISN[a.at.fis]||''} · ${a.at.lado==='E'?'Esquerdo':'Direito'} · ${a.at.altInfo?a.at.alt.toFixed(2).replace('.',',')+' m':'altura ?'}</div>`+
       [['VEL','Velocidade'],['SAL','Salto'],['PRE','Precisão'],['FOR','Força']].map(([k,t])=>`<div class="br" title="${t}"><span>${k}</span><s><u style="width:${(r[k]-60)/40*100}%"></u></s><span>${r[k]}</span></div>`).join('');
     b.onclick=()=>pickAth(a.id);g.appendChild(b)}
   const nm=i=>RID(i).nome;$('selSum').innerHTML=`<b>Você:</b> ${nm(S.t0[0])} + ${nm(S.t0[1])} &nbsp;·&nbsp; <em>CPU:</em> ${nm(S.t1[0])} + ${nm(S.t1[1])}`;
