@@ -495,18 +495,20 @@ const mate=p=>teams[p.team][1-p.idx];
 all.forEach(p=>p.at=ATTR[p.team][p.idx]);
 // elenco: cada atleta tem visual (arquivo), apelido e atributos próprios (prec menor = mais preciso)
 const ROSTER=[
-  {id:'j1',file:'jogador1.json',nome:'Maestro',at:{vel:1.02,salto:1,prec:.8,forca:.98,estilo:'tecnico'}},
-  {id:'j2',file:'jogador2.json',nome:'Gringo',at:{vel:.98,salto:1.06,prec:1,forca:1.12,estilo:'forte'}},
-  {id:'ch08',file:'atleta_ch08.json',nome:'Barba',at:{vel:1,salto:1.1,prec:1.04,forca:1.14,estilo:'agressivo'}},
-  {id:'ch12',file:'atleta_ch12.json',nome:'Foguete',at:{vel:1.1,salto:1.04,prec:.95,forca:1,estilo:'forte'}},
-  {id:'ch28',file:'atleta_ch28.json',nome:'Pantera',at:{vel:1.05,salto:1.12,prec:1.08,forca:1.1,estilo:'agressivo'}},
-  {id:'ch31',file:'atleta_ch31.json',nome:'Professor',at:{vel:.97,salto:.95,prec:.8,forca:.92,estilo:'tecnico'}},
-  {id:'ch42',file:'atleta_ch42.json',nome:'Tatu',at:{vel:1.06,salto:1,prec:.9,forca:1.03,estilo:'forte'}},
-  {id:'titio',file:'atleta_titio.json',nome:'Titio',at:{vel:.95,salto:.94,prec:.78,forca:.93,estilo:'pingo'}},
-  {id:'paredao',file:'atleta_paredao.json',nome:'Paredão',at:{vel:1,salto:1.13,prec:1.05,forca:1.15,estilo:'agressivo'}},
-  {id:'gaucho',file:'atleta_gaucho.json',nome:'Gaúcho',at:{vel:1.04,salto:1,prec:.84,forca:.98,estilo:'tecnico'}},
-  {id:'cacau',file:'atleta_cacau.json',nome:'Cacau',at:{vel:.98,salto:1.02,prec:.95,forca:1.1,estilo:'forte'}},
-  {id:'raposa',file:'atleta_raposa.json',nome:'Raposa',at:{vel:1.1,salto:.98,prec:.88,forca:.92,estilo:'pingo'}}];
+  {id:'iceman',file:'atleta_iceman.json',model:'iceman',nome:'Iceman',at:{vel: 1.09, 'salto': 1.13, 'prec': 0.818, 'forca': 1.15, 'estilo': 'agressivo'}},
+  {id:'indio',file:'atleta_indio.json',model:'indio',nome:'Índio',at:{vel: 1.097, 'salto': 1.126, 'prec': 0.802, 'forca': 1.145, 'estilo': 'forte'}},
+  {id:'tata',file:'atleta_tata.json',model:'tata',nome:'Tata',at:{vel: 1.092, 'salto': 1.099, 'prec': 0.78, 'forca': 1.112, 'estilo': 'tecnico'}},
+  {id:'guibr',file:'atleta_gaucho.json',model:'gaucho',nome:'Gui Brasil',at:{vel: 1.084, 'salto': 1.125, 'prec': 0.826, 'forca': 1.139, 'estilo': 'agressivo'}},
+  {id:'sandry',file:'atleta_sandry.json',model:'sandry',nome:'Sandry',at:{vel: 1.037, 'salto': 1.074, 'prec': 0.921, 'forca': 1.08, 'estilo': 'agressivo'}},
+  {id:'brasa',file:'atleta_cacau.json',model:'cacau',nome:'Brasa',at:{vel: 1.025, 'salto': 1.04, 'prec': 0.923, 'forca': 1.063, 'estilo': 'forte'}},
+  {id:'zeroum',file:'atleta_zeroum.json',model:'zeroum',nome:'Zero Um',at:{vel: 1.05, 'salto': 1.037, 'prec': 0.887, 'forca': 1.027, 'estilo': 'pingo'}},
+  {id:'porto',file:'atleta_porto.json',model:'porto',nome:'Porto',at:{vel: 1.054, 'salto': 1.061, 'prec': 0.865, 'forca': 1.051, 'estilo': 'tecnico'}},
+  {id:'begas',file:'atleta_begas.json',model:'begas',nome:'Begas',at:{vel: 1.046, 'salto': 1.076, 'prec': 0.886, 'forca': 1.102, 'estilo': 'forte'}},
+  {id:'et',file:'atleta_paredao.json',model:'paredao',nome:'ET',at:{vel: 1.022, 'salto': 1.061, 'prec': 0.966, 'forca': 1.049, 'estilo': 'agressivo'}},
+  {id:'binha',file:'atleta_raposa.json',model:'raposa',nome:'Binha',at:{vel: 1.025, 'salto': 0.998, 'prec': 0.966, 'forca': 0.97, 'estilo': 'pingo'}},
+  {id:'titio',file:'atleta_titio.json',model:'titio',nome:'Titio',at:{vel: 1.016, 'salto': 1.03, 'prec': 0.831, 'forca': 1.035, 'estilo': 'pingo'}},
+  {id:'tutu',file:'atleta_tutu.json',model:'tutu',nome:'Tutu',at:{vel: 1.031, 'salto': 1.027, 'prec': 0.926, 'forca': 1.006, 'estilo': 'tecnico'}},
+  {id:'edu',file:'atleta_edu.json',model:'edu',nome:'Edu',at:{vel: 1.008, 'salto': 1.024, 'prec': 0.969, 'forca': 1.037, 'estilo': 'forte'}}];
 const RID=id=>ROSTER.find(a=>a.id===id);
 // uniformes: a camisa e o short de cada atleta são recoloridos na textura (máscaras feitas a partir das peças de roupa)
 const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul',nome:'Azul',top:'#2d7ff9',bot:'#f2f2f2'},{id:'verde',nome:'Verde',top:'#22a35a',bot:'#f2f2f2'},
@@ -519,13 +521,15 @@ const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.p
   paredao:{'Human.elvs_male_athletic_tank1':'mask_paredao_top.png','Human.elvs_swimwear_micro_shorts':'mask_paredao_bot.png'},
   gaucho:{'Human.elvs_swimwear_micro_shorts':'mask_gaucho_bot.png'},
   cacau:{'Human.elvs_male_tankshirt1':'mask_cacau_top.png','Human.elvs_swimwear_micro_shorts':'mask_cacau_bot.png'},
-  raposa:{'Human.elvs_male_muscle_shirt1':'mask_raposa_top.png','Human.elvs_swimwear_micro_shorts':'mask_raposa_bot.png'}};
+  raposa:{'Human.drednicolson_short-tail_camo_tee':'mask_raposa_top.png','Human.elvs_swimwear_micro_shorts':'mask_raposa_bot.png'}};
+{const TOPS={iceman:'elvs_male_logo_tshirt1',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_logo_tshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',indio:null,porto:null};
+  for(const m in TOPS){const o={'Human.elvs_swimwear_micro_shorts':'mask_bot.png'};if(TOPS[m])o['Human.'+TOPS[m]]='mask_top.png';MASKS[m]=o}}
 const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',pingo:'Pingueiro'};
 const rt=(v,a,b,inv)=>Math.round(clamp(inv?(b-v)/(b-a):(v-a)/(b-a),0,1)*29+68);
 const RAT=a=>{const r={VEL:rt(a.vel,.95,1.1),SAL:rt(a.salto,.93,1.13),PRE:rt(a.prec,.78,1.1,true),FOR:rt(a.forca,.9,1.15)};r.OVR=Math.round((r.VEL+r.SAL+r.PRE+r.FOR)/4);return r};
 (function(){const S=cfg.sel,ok=S&&[...(S.t0||[]),...(S.t1||[])].length===4&&new Set([...S.t0,...S.t1]).size===4&&[...S.t0,...S.t1].every(RID);
   if(!cfg.uni||!cfg.uni.length)cfg.uni=['amarelo','azul'];
-  if(!ok){const o=ROSTER.map(a=>a.id).filter(i=>i!=='j1'&&i!=='j2').sort(()=>Math.random()-.5);cfg.sel={t0:['j1','j2'],t1:[o[0],o[1]]}}})();
+  if(!ok){const o=ROSTER.map(a=>a.id).filter(i=>i!=='iceman'&&i!=='indio').sort(()=>Math.random()-.5);cfg.sel={t0:['iceman','indio'],t1:[o[0],o[1]]}}})();
 function applyAttrs(){for(const p of all){const a=RID(cfg.sel['t'+p.team][p.idx]);p.at=a.at;p.name=a.nome}}
 applyAttrs();
 
@@ -997,7 +1001,7 @@ async function uniTex(id,matName,orig,uni){
   x.putImageData(D,0,0);const t=new THREE.CanvasTexture(c);t.flipY=orig.flipY;t.encoding=orig.encoding;t.wrapS=orig.wrapS;t.wrapT=orig.wrapT;t.anisotropy=orig.anisotropy;
   return UTEX[key]=t}
 async function dressPlayer(p){
-  if(!p.rig)return;const id=p.charId,uni=UID(cfg.uni[p.team]),mats=[];
+  if(!p.rig)return;const id=RID(p.charId)&&RID(p.charId).model||p.charId,uni=UID(cfg.uni[p.team]),mats=[];
   p.rig.inner.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(MASKS[id]&&MASKS[id][m.name]&&!mats.includes(m))mats.push(m)})});
   for(const m of mats){if(!m.userData.orig)m.userData.orig=m.map;const o=m.userData.orig;if(!o||!o.image)continue;
     try{m.map=uni.id==='orig'?o:await uniTex(id,m.name,o,uni)}catch(e){console.warn('uniforme',e);m.map=o}m.needsUpdate=true}
