@@ -269,7 +269,8 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
       <h3>Adversário atacando (perto da rede)</h3>
       <table>
         <tr><td>Pular</td><td><b>Bloqueio de cabeça</b> (pula na hora).</td></tr>
-        <tr><td>Pular + Chute</td><td><b>Bloqueio de shark</b> (com o pé, mais alto).</td></tr>
+        <tr><td>Pular + Chute</td><td><b>Bloqueio de shark</b> (com o pé, mais alto e mais forte).</td></tr>
+        <tr><td>Direcional</td><td><b>Direciona o bloqueio</b>: segure para o lado onde quer que a bola caia. Frente = mais fundo, trás = curtinho. Solto, o atleta manda no espaço vazio.</td></tr>
       </table>
       <div class="tip"><b>Defender ataque forte:</b> com a Recepção apertada antes, a chance de segurar um shark ou porrada é bem maior (85%). Sem apertar, a bola pode só rebater no corpo.</div>
     </section>
@@ -287,21 +288,25 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>Chute <span class="k">▲</span></td><td><b>Lobby</b>: por cima, nas costas da defesa.</td></tr>
         <tr><td>Chute <span class="k">◀</span></td><td><b>Pingo</b>: curtinho, logo depois da rede.</td></tr>
         <tr><td>Chute <span class="k">▼</span></td><td><b>Bola rasante</b>: baixa, forte e cruzada.</td></tr>
-        <tr><td>Pular + Chute</td><td><b>Shark</b>.</td></tr>
+        <tr><td>Pular + Chute</td><td>Toque = <b>Cabeçada</b> · <span class="k">▼</span> <b>Shark</b> · <span class="k">◀</span> <b>Pingo</b> de shark · <span class="k">▶</span> <b>Porrada</b> de shark no fundo · <span class="k">▲</span> <b>Lobby</b> de shark.</td></tr>
+        <tr><td>Pular + Lançam.</td><td>Toque = <b>Voo da águia</b> · arrastando = <b>Ombro</b> com salto.</td></tr>
         <tr><td>Pular + Passe</td><td><b>Cabeçada</b> com salto.</td></tr>
       </table>
       <div class="tip"><b>Mira laranja:</b> segurando o Chute, o direcional aponta o lugar. Olhe onde estão os adversários: um colado na rede → lobby ou fundo; os dois no fundo → pingo; no meio → paralela na linha.</div>
     </section>
     <section data-s="fintas">
       <table>
-        <tr><td>Pular + Chute</td><td><b>Shark</b>: pulo com a perna por cima, bola descendo forte.</td></tr>
-        <tr><td>Pular + Chute <span class="k">▲</span></td><td><b>Finta de shark</b>: ameaça o shark e solta um pingo. Os defensores demoram a reagir.</td></tr>
-        <tr><td>Pular + Chute <span class="k">▼</span></td><td><b>Voo da águia</b>: o atleta se joga e ataca em voo.</td></tr>
-        <tr><td>Pular + Chute <span class="k">◀</span></td><td><b>Ombro</b> com salto, cruzado.</td></tr>
-        <tr><td>Bicicleta</td><td>Sai sozinha quando você ataca do fundo da quadra, de costas para a rede (correndo atrás da bola).</td></tr>
+        <tr><td>Pular + Chute</td><td><b>Cabeçada</b> com salto (só tocar, sem arrastar).</td></tr>
+        <tr><td>Pular + Chute <span class="k">▼</span></td><td><b>Shark</b>: pulo com a perna por cima, bola descendo forte.</td></tr>
+        <tr><td>Pular + Chute <span class="k">◀</span></td><td><b>Pingo de shark</b>: ameaça o shark e solta curtinho. Os defensores demoram a reagir.</td></tr>
+        <tr><td>Pular + Chute <span class="k">▶</span></td><td><b>Porrada de shark</b>: forte, no fundo da quadra.</td></tr>
+        <tr><td>Pular + Chute <span class="k">▲</span></td><td><b>Lobby de shark</b>: por cima, nas costas da defesa.</td></tr>
+        <tr><td>Pular + Lançam.</td><td><b>Voo da águia</b>: o atleta se joga e ataca em voo.</td></tr>
+        <tr><td>Pular + Lançam. <span class="k">arrastar</span></td><td><b>Ombro</b> com salto, cruzado.</td></tr>
+        <tr><td>Bicicleta</td><td>Sai sozinha quando você ataca do fundo da quadra com a bola passando por cima de você (de costas para a rede). O pé pega a bola lá no alto.</td></tr>
         <tr><td>Timing perfeito</td><td>Soltar o botão bem na hora da bola: jogada mais precisa.</td></tr>
       </table>
-      <div class="tip">Shark, bicicleta, voo da águia e finta ganham câmera lenta e grito do narrador.</div>
+      <div class="tip">Shark, bicicleta, voo da águia e pingo de shark ganham câmera lenta e grito do narrador.</div>
     </section>
     <section data-s="pc">
       <h3>Teclado</h3>
@@ -654,15 +659,16 @@ function doHit(p,act,variant,power,aimZ,combo){
   }else{
     let tz=clamp(aimZ,-3.9,3.9),tx;
     if(serve){part='saque';err=.3;const P=SRVP||{x:-s*6,z:0,loft:0,curve:0};tx=P.x;tz=P.z;apex=0;name=P.loft>.4?'Saque alto':power>.75?'Saque forte':Math.abs(P.curve)>.4?'Saque com efeito':'Saque'}
-    else if(act==='ataque'&&combo==='finta'&&p.jumpKind==='shark'){part='finta';err=.4;tx=-s*(1.3+.6*power);apex=Math.max(f.y,NET_H)+.7;name='FINTA! Ameaçou o shark e deu pingo';const o=teams[1-T];o.forEach(q=>{q.react=now+.45})}
+    else if(act==='ataque'&&(combo==='sharkfundo'||combo==='sharklob')&&p.jumpKind==='shark'&&h>1.3){part='shark';err=ERR.shark*1.1;if(combo==='sharkfundo'){tx=-s*(7+.9*power);spd=18+7*power;name='SHARK NO FUNDO!'}else{tx=-s*(7.2+.6*power);apex=Math.max(f.y+.5,4.4+1.1*power);name='LOBBY DE SHARK!'}}
+    else if(act==='ataque'&&combo==='finta'&&p.jumpKind==='shark'){part='finta';err=.4;tx=-s*(1.3+.6*power);apex=Math.max(f.y,NET_H)+.7;name='PINGO DE SHARK! Ameaçou e deixou curtinha';const o=teams[1-T];o.forEach(q=>{q.react=now+.45})}
     else if(act==='ataque'&&combo==='aguia'){part='aguia';err=.5;tx=-s*(5+2*power);spd=15+8*power;name='VOO DA ÁGUIA!';p.diving=.01;p.stun=.9;playOne(p,'aguia',1.4,.3);const dx=Math.sign(-s);p.face=Math.atan2(dx,0)}
     else if(act==='ataque'&&combo==='ombro'){part='ombro';err=.42;tz=(p.z>0?-1:1)*3.3;tx=-s*(4.6+2*power);spd=13+6*power;name='Ataque de ombro'}
     else if(act==='ataque'&&combo==='rasante'){err=.5;tz=(p.z>0?-1:1)*3;tx=-s*(6+1.5*power);spd=18+8*power;name='Bola rasante'}
-    else if(act==='ataque'&&p.jumpKind!=='shark'&&Math.abs(p.x)>3.5&&h>.8&&(ball.v.x*s>.8||Math.sin(p.face)*s>.35)){part='bicicleta';err=.55;tx=-s*(5.5+2*power);spd=15+8*power;name='BICICLETA!';p.face=s>0?Math.PI/2:-Math.PI/2;p.stun=1.6;p.getUp=now+.95;p.vx=p.vz=0}
+    else if(act==='ataque'&&p.jumpKind!=='shark'&&Math.abs(p.x)>3.5&&h>1.35&&(ball.v.x*s>.8||Math.sin(p.face)*s>.35)){part='bicicleta';err=.55;tx=-s*(6+1.6*power);spd=16+7*power;name='BICICLETA!';p.face=s>0?Math.PI/2:-Math.PI/2;p.stun=1.6;p.getUp=now+.95;p.vx=p.vz=0}
     else if(act==='ataque'&&variant==='down'&&p.jumpKind==='shark'&&h>1.3){part='shark';err=ERR.shark;tx=-s*(3+2.6*power);spd=17+7*power;name='SHARK!'}
     else{
       const atk=act==='ataque';
-      if(atk&&variant==='down'){variant='tap';name='Sem altura pro shark'}
+      if(atk&&variant==='down'){variant={finta:'back',sharkfundo:'fwd',sharklob:'up'}[combo]||'tap';if(variant==='tap')name='Sem altura pro shark'}
       if(variant==='fwd'){tx=-s*(7+.9*power);spd=(atk?15:12)+8*power;name=name||(atk?'Porrada no fundo':'Devolveu no fundo')}
       else if(variant==='up'){tx=-s*(7.2+.6*power);apex=5.6+1.2*power;name=name||'Lobby'}
       else if(variant==='back'){tx=-s*(1.4+.8*power);apex=Math.max(f.y,NET_H)+.8;name=name||'Pingo'}
@@ -738,7 +744,13 @@ function stepBall(dt){
     const zc=ball.p.z,yc=ball.p.y,toT=ball.p.x<0?0:1;
     for(const b of teams[toT]){
       if(b.jumping&&b.jumpKind.startsWith('block')&&Math.abs(b.x)<1.5&&Math.abs(zc-b.z)<(b.jumpKind==='blockShark'?1.05:.8)&&yc>b.y+1.55&&yc<b.y+(b.jumpKind==='blockShark'?2.75:2.4)){
-        ball.p.x=sideS(1-toT)*.25;ball.v.set(-ball.v.x*.45,rnd(1,3),ball.v.z*.5);
+        // o bloqueio devolve a bola pra dentro da quadra de quem atacou; no seu bloqueio o direcional escolhe o lado (e frente/trás a profundidade)
+        ball.p.x=sideS(1-toT)*.25;ball.spin=0;const so=sideS(1-toT),shk=b.jumpKind==='blockShark';let bx,bz;
+        if(toT===0){const j=joy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y,mg=Math.hypot(j.x,j.y);
+          bx=mg<.2?rnd(1.6,3.2):clamp(2.6+fw*2.6,1,6.8);bz=mg<.2?clamp(bestAim(teams[1]),-3.4,3.4):clamp(lt*3.8,-3.9,3.9)}
+        else{bx=rnd(1.2,5);bz=clamp(bestAim(teams[0])+rnd(-1,1),-3.6,3.6)}
+        const e=toT===0?.35:.5,bt=new THREE.Vector3(so*Math.abs(bx+gauss()*e),BR,clamp(bz+gauss()*e,-4.6,4.6));
+        if(shk)launchSpd(ball.p,bt,10+rnd(0,3));else launchApex(ball.p,bt,Math.max(ball.p.y+.4,2.6+rnd(0,.8)),false);
         lastTeam=toT;touches=[0,0];lastP=null;queued=toT===0?null:queued;
         call('BLOQUEIO!',true);sfxHit(.8);onTraj();return;
       }
@@ -837,7 +849,11 @@ function checkContacts(){
 // altura do toque: se a bola chega "deitada" (vindo de lado), o jogador toca na altura em que ela chega (alta = cabeça);
 // se ela cai quase na vertical, ele escolhe como no futevôlei real: levantada muito de cabeça, ataque perto da rede de cabeça, do fundo de chapa
 const PREF={recepcao:[1.1,1.1,.7,.3,1.75,1.45],levantada:[1.8,1.8,1.1,1.45,1.1],ataqueRede:[1.8,1.8,1.8,.4],ataqueFundo:[.4,.4,1.1,1.8],devolver:[.4,1.1,1.8],toque:[1.1,1.8]};
+// bicicleta: atacante no fundo com a bola indo pra trás dele (de costas pra rede) — toca com o pé lá no alto, por cima da cabeça
+function isBici(p){const s=sideS(p.team);return Math.abs(p.x)>3.5&&ball.v.x*s>.8&&p.jumpKind!=='shark'&&!(p===ctrl&&queued&&(queued.combo||queued.head))}
+function biciH(p){const ah=((p.at&&p.at.alt)||1.8)-1.8;return 1.78+ah*.9}
 function contactH(p,act){
+  if(act==='ataque'&&isBici(p))return biciH(p);
   if(p.team===0&&p===ctrl&&queued&&queued.wantH&&queued.act===act)return queued.wantH;
   const vx=ball.v.x,vz=ball.v.z,hs2=vx*vx+vz*vz;
   if(hs2>9){const t=((p.x-ball.p.x)*vx+(p.z-ball.p.z)*vz)/hs2;if(t>0){const y=ball.p.y+ball.v.y*t-.5*G*t*t-p.y;if(y>.2&&y<2.05)return y}}
@@ -915,7 +931,7 @@ function updPlayer(p,dt){
   if(p.blockAt&&now>=p.blockAt){p.blockAt=0;jump(p,3.7,'blockHead')}
   if(!p.jumping&&p.diving<=0&&p.stun<=0&&ball.live&&state==='rally'&&p===next[T]&&!p.leave)anticipate(p,dt);
   if(!p.jumping&&p.diving<=0&&p.stun<=0&&ball.live&&state==='rally'&&p===next[T]&&!p.leave&&!p.planShark){
-    const tt=lastTeam===T?touches[T]:0,user=T===0&&p===ctrl,isAtk=user?!!(queued&&queued.head):tt===2&&Math.abs(p.x)<3.2;
+    const tt=lastTeam===T?touches[T]:0,user=T===0&&p===ctrl,isAtk=user?!!((queued&&queued.head)||(charging&&charging.jmp&&charging.btn==='chute'&&actFor('chute',mode())==='ataque'&&variantOf(charging)==='tap'&&performance.now()-charging.t0>120)):tt===2&&Math.abs(p.x)<3.2;
     if(isAtk&&(user||contactH(p,'ataque')>=1.6)){const tc=solveT(ball.p.y,ball.v.y,2.55);if(tc>0&&tc<.3){const bx=ball.p.x+ball.v.x*tc,bz=ball.p.z+ball.v.z*tc;if(Math.hypot(bx-p.x,bz-p.z)<1.4)jump(p,3.9,'head')}}}
   if(!p.jumping&&ball.live&&p===next[T]){
     const want=p.planShark||(p===ctrl&&userShark());
@@ -929,7 +945,7 @@ function updPlayer(p,dt){
 // o jogador quer shark? (Pular + Chute já na fila, ou ainda segurando os dois botões)
 function userShark(){
   if(queued&&queued.act==='ataque')return queued.variant==='down'&&queued.combo!=='aguia'&&queued.combo!=='ombro';
-  if(charging&&charging.btn==='chute'&&charging.jmp&&actFor('chute',mode())==='ataque'){const v=variantOf(charging);return v!=='down'&&v!=='back'}
+  if(charging&&charging.btn==='chute'&&charging.jmp&&actFor('chute',mode())==='ataque')return variantOf(charging)!=='tap';
   return false}
 // qual animação toca em cada golpe (o pé do pingo é suave, o lobby encobre, o rasante vai baixo...)
 function hitAnim(p,act,part,variant,combo,serve,own){
@@ -949,8 +965,8 @@ function snapBall(p,part,f){
   else if(part==='peito'&&B.Spine2){B.Spine2.getWorldPosition(_bv);tgt=_bv}
   else if(part==='ombro'){const a=B.RightShoulder,b=B.LeftShoulder;if(!a||!b)return;a.getWorldPosition(_bv);b.getWorldPosition(_bv2);tgt=(_bv.distanceToSquared(ball.p)<_bv2.distanceToSquared(ball.p)?_bv:_bv2)}
   else if(part==='cabeça'&&B.Head){B.Head.getWorldPosition(_bv);_bv.y+=.12;tgt=_bv}
-  if(!tgt)return;const d=tgt.distanceTo(ball.p);if(d>.6||d<.02)return;
-  ball.p.lerp(tgt,.65);if(ball.p.y<BR)ball.p.y=BR;f.copy(ball.p)}
+  if(!tgt)return;const d=tgt.distanceTo(ball.p),bk=part==='bicicleta';if(d>(bk?1.1:.6)||d<.02)return;
+  ball.p.lerp(tgt,bk?.85:.65);if(ball.p.y<BR)ball.p.y=BR;f.copy(ball.p)}
 function partOf(h){return h<.45?'chapa':h<.85?'coxa':h<1.3?'peito':h<1.6?'ombro':'cabeça'}
 function animOf(act,part,p){const own=act==='recepcao'||act==='levantada'||act==='consertar';if(part==='ombro'){const n=own?'ombro':'ombro_atk';return p&&p.rig&&p.rig.acts[n]?n:'peito'}if(part==='cabeça')return p&&p.jumpKind==='head'?null:'cabeca2';if(own){if(part==='coxa')return(p&&p.rr<.5)?'coxa_dir':'coxa_esq';return part==='chapa'?'chapa':'peito'}return(part==='chapa'||part==='coxa')?'chute':'peito'}
 function anticipate(p,dt){
@@ -961,15 +977,15 @@ function anticipate(p,dt){
   if(!act||act==='bloqueio'||act==='consertar'||act==='saque')return;
   if(act==='toque')act='devolver';
   const wh=contactH(p,act);if(T===0&&p===ctrl?(queued&&queued.head):(act==='ataque'&&wh>=1.6&&Math.abs(p.x)<3.2))return;
-  if(act==='ataque'&&(p.planShark||(queued&&queued.combo!=='ombro'&&(queued.variant==='down'||queued.combo))||(p===ctrl&&charging&&charging.jmp&&variantOf(charging)!=='back')))return;
+  if(act==='ataque'&&(p.planShark||(queued&&queued.combo!=='ombro'&&(queued.variant==='down'||queued.combo))||(p===ctrl&&charging&&charging.jmp&&(charging.btn==='chute'||charging.btn==='lanc'))))return;
   const tc=solveT(ball.p.y,ball.v.y,p.y+wh);if(!(tc>0&&tc<.5))return;
   const bx=ball.p.x+ball.v.x*tc,bz=ball.p.z+ball.v.z*tc;
-  const bici=act==='ataque'&&Math.abs(p.x)>3.5&&ball.v.x*s>.8;
-  const fx=bici?s:-s,tx=bx-fx*(act==='ataque'||act==='devolver'?.7:.28),tz=bz,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
+  const bici=act==='ataque'&&isBici(p);
+  const fx=bici?s:-s,tx=bx-fx*(bici?.06:act==='ataque'||act==='devolver'?.7:.28),tz=bici?bz-.38*(p.at&&p.at.lado==='E'?1:-1)*(fx<0?1:-1):bz,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
   if(d<1.7){const v=Math.min(7,d/Math.max(tc,.06)),f=Math.min(1,dt/Math.max(tc,.06));if(d>.02){p.vx=dx/d*v;p.vz=dz/d*v;p.x+=dx*f;p.z+=dz*f}else{p.vx*=.5;p.vz*=.5}}
   p.antT=now;
   p.face=angLerp(p.face,Math.atan2(fx,0),Math.min(1,dt*12));
-  if(!p.pre&&d<1.7){const own=act==='recepcao'||act==='levantada',uq=T===0&&p===ctrl&&queued,nm=bici?'bicicleta':(hitAnim(p,act,partOf(wh),uq?queued.variant:'tap',uq?queued.combo:null,false,own)||animOf(act,partOf(wh),p));if(p.rig&&nm){playOne(p,nm,tc+.6,Math.max(0,(CT[nm]||0)-tc));p.pre=nm}}
+  if(!p.pre&&d<1.7){const own=act==='recepcao'||act==='levantada',uq=T===0&&p===ctrl&&queued,nm=bici?'bicicleta':(hitAnim(p,act,partOf(wh),uq?queued.variant:'tap',uq?queued.combo:null,false,own)||animOf(act,partOf(wh),p));if(p.rig&&nm){playOne(p,nm,tc+(bici?1.1:.6),Math.max(0,(CT[nm]||0)-tc));p.pre=nm}}
 }
 function angLerp(a,b,k){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return a+d*k}
 function pose(p,dt){
@@ -1004,7 +1020,7 @@ function pose(p,dt){
 /* ---------- atletas 3D (Mixamo) ---------- */
 const RIG={ok:false,clipsJSON:null};
 const HIPS_REF=194.67,FLAT=new Set(['pulo','cabeca','bloq_cabeca','bloq_shark','finta','bloq_cabeca_M','bloq_shark_M','finta_M']),LOOPS=new Set(['parado','paradoA','correr','lateral_esq','lateral_dir','recuo']);
-const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:1.2,pulo:.87,peixinho:.75,ombro:.88,ombro_atk:.36,pingo:.55,lobby:.55,rasante:.55,finta:.18,bloq_cabeca:.42,bloq_shark:.42,reflexo:.18,aguia:.35,shark_queda:.4,sharkB_queda:.45,shark_real:.38,saque:.85};CT.chute=.85;CT.perna=.2;
+const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:.88,pulo:.87,peixinho:.75,ombro:.88,ombro_atk:.36,pingo:.55,lobby:.55,rasante:.55,finta:.18,bloq_cabeca:.42,bloq_shark:.42,reflexo:.18,aguia:.35,shark_queda:.4,sharkB_queda:.45,shark_real:.38,saque:.85};CT.chute=.85;CT.perna=.2;
 function prepChar(gltf){
   const root=gltf.scene;root.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(root),h=bb.max.y-bb.min.y;
@@ -1223,10 +1239,13 @@ function actFor(btn,md){
   if(md==='defesa')return btn==='passe'?'recepcao':btn==='lanc'?'defender':(recv===1?'bloqueio':'ataque');
   return null}
 const VN={recepcao:{tap:'Recepção no lugar',up:'Recepção alta na rede',down:'Recepção média'},levantada:{tap:'Levantada no lugar',up:'Levantada alta na rede',down:'Levantada média'},
-  toque:{},devolver:{tap:'Devolver de 1ª',up:'Devolver: lobby',fwd:'Devolver no fundo',back:'Devolver: pingo'},ataque:{tap:'Ataque',up:'Lobby',down:'Shark',fwd:'Porrada no fundo',back:'Pingo'},
+  toque:{},devolver:{tap:'Devolver de 1ª',up:'Devolver: lobby',fwd:'Devolver no fundo',back:'Devolver: pingo'},ataque:{tap:'Ataque',up:'Lobby',down:'Bola rasante',fwd:'Porrada no fundo',back:'Pingo'},
   bloqueio:{tap:'Bloqueio',up:'Bloqueio de cabeça',down:'Bloqueio de shark'},consertar:{},saque:{tap:'Saque',up:'Saque alto',fwd:'Saque forte',back:'Saque curto'}};
 const BASE={defender:'Defender',toque:'Toque de segurança',consertar:'Consertar',recepcao:'Recepção',levantada:'Levantada',devolver:'Devolver',ataque:'Ataque',bloqueio:'Bloqueio',saque:'Saque'};
 const vname=(a,v)=>(VN[a]&&VN[a][v])||BASE[a]||'';
+const VNJ={tap:'Cabeçada',down:'Shark',back:'Pingo de shark',fwd:'Shark no fundo',up:'Lobby de shark'};
+const CBN={finta:'Pingo de shark',sharkfundo:'Shark no fundo',sharklob:'Lobby de shark',aguia:'Voo da águia',ombro:'Ombro com salto',rasante:'Bola rasante'};
+function chargeName(c,md){const a=actFor(c.btn,md),v=variantOf(c);if(c.jmp&&a==='ataque')return VNJ[v];if(c.jmp&&a==='consertar')return v==='tap'?'Voo da águia':'Ombro com salto';return vname(a,v)}
 function serveShape(c){if(!c)return{curve:0,loft:0};if(c.kb){const k=input.keys;return{curve:(k.has('KeyE')?1:0)-(k.has('KeyQ')?1:0),loft:0}}if(c.gp)return{curve:input.rx||0,loft:input.ry||0};return{curve:clamp((c.dx||0)/70,-1,1),loft:clamp(-(c.dy||0)/70,-1,1)}}
 function fire(btn,variant,power,c){
   const md=mode(),act=actFor(btn,md);if(!act)return;
@@ -1234,13 +1253,16 @@ function fire(btn,variant,power,c){
   if(act==='saque'){const sh=serveShape(c);SRVP={x:SRV.x,z:SRV.z,curve:sh.curve,loft:sh.loft};if(state==='serve'&&serving===0&&!(cfg.team==='cpu'&&serverIdx[0]===1))doHit(teams[0][serverIdx[0]],'saque',variant,power,aimZ);return}
   const J=!!(c&&c.jmp);let a=act,v=variant,combo=null,head=false,wantH=null;
   if(a==='bloqueio'){blockNow(J);return}
-  if(a==='consertar'){if(ctrl&&ball.live)startDive(ctrl);return}
+  // Pular + Consertar no ataque: toque = voo da águia, arrastando = ombro
+  if(a==='consertar'&&J){a='ataque';if(v==='tap'){combo='aguia';v='down'}else{combo='ombro';v='back';wantH=1.45}}
+  else if(a==='consertar'){if(ctrl&&ball.live)startDive(ctrl);return}
   if(a==='defender'){DEFW=tryDefend(0)?-9:now;return}
-  if(J){
-    if(a==='ataque'){if(v==='up')combo='finta';else if(v==='down')combo='aguia';else if(v==='back')combo='ombro';v='down';if(combo==='ombro'){v='back';wantH=1.45}}
+  if(J&&!combo){
+    // Pular + Chute: toque = cabeçada, ▼ shark, ◀ pingo de shark, ▶ shark no fundo (porrada), ▲ lobby de shark
+    if(a==='ataque'){if(v==='tap'){head=true;wantH=1.8}else{combo={back:'finta',fwd:'sharkfundo',up:'sharklob'}[v]||null;v='down'}}
     else if(a==='toque'){a='ataque';v='tap';head=true;wantH=1.8}
     else if(a==='levantada'||a==='recepcao'){head=true;wantH=1.8}
-  }else if(a==='ataque'&&v==='down'){combo='rasante';v='fwd'}
+  }else if(!J&&a==='ataque'&&v==='down'){combo='rasante';v='fwd'}
   queued={act:a,variant:v,power,aimZ,exp:now+2.2,t:now,combo,head,wantH,tgt:c&&c.aim?{x:ATK.x,z:ATK.z}:null};
 }
 
@@ -1256,13 +1278,13 @@ function updHud(dt){
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('show')}
   const md=mode();
   const JH=input.jumpHeld||(charging&&charging.jmp);
-  const L=md==='saque'?['—','—','Saque']:md==='ataque'?(JH?[touches[0]>=2?'Cabeçada':'Lev. cabeça','Consertar','Shark']:[touches[0]>=2?'Toque':'Levantada','Consertar','Ataque']):md==='defesa'?(JH?['Rec. cabeça','Defender',recv===1?'Bloq. shark':'Shark']:['Recepção','Defender',recv===1?'Bloqueio':'Ataque 1ª']):['Recepção','Defender','Bloqueio'];
+  const L=md==='saque'?['—','—','Saque']:md==='ataque'?(JH?[touches[0]>=2?'Cabeçada':'Lev. cabeça','Águia/Ombro','Cabeça/Shark']:[touches[0]>=2?'Toque':'Levantada','Consertar','Ataque']):md==='defesa'?(JH?['Rec. cabeça','Defender',recv===1?'Bloq. shark':'Cabeça/Shark']:['Recepção','Defender',recv===1?'Bloqueio':'Ataque 1ª']):['Recepção','Defender','Bloqueio'];
   let hint='';
   if(md==='saque')hint='Segure CHUTE para sacar';
   else if(md==='ataque')hint=touches[0]===1?'PASSE para levantar':touches[0]===2?'CHUTE para atacar':'';
   else if(md==='defesa'&&recv===0&&!queued)hint='PASSE para receber';
   else if(md==='defesa'&&recv===1&&lastTeam===1&&touches[1]>=1)hint='CHUTE para bloquear';
-  if(queued)hint='Pronto: '+vname(queued.act,queued.variant);
+  if(queued)hint='Pronto: '+(CBN[queued.combo]||(queued.head&&queued.act==='ataque'?'Cabeçada':vname(queued.act,queued.variant)));
   if(state==='rally'&&cfg.team==='cpu'&&recv===0&&next[0]&&next[0]!==ctrl)hint='Parceiro na bola';
   if(state==='serve'&&serving===0&&cfg.team==='cpu'&&serverIdx[0]===1)hint='Saque do parceiro';
   const key=L.join()+md+hint;
@@ -1272,7 +1294,7 @@ function updHud(dt){
   const dots=$('tdots').children,tc=state==='rally'&&lastTeam===0?touches[0]:0;for(let i=0;i<3;i++)dots[i].classList.toggle('on',i<tc&&recv===0);
   const tag=$('tag');
   if(ctrl&&state!=='menu'){v3.set(ctrl.x,ctrl.y+2.15,ctrl.z).project(cam);const x=(v3.x+1)/2*innerWidth,y=(1-v3.y)/2*innerHeight;tag.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;tag.style.display='flex';
-    const pw=$('pw');if(charging){pw.classList.add('show');const p=Math.min(1,(performance.now()-charging.t0)/900);$('pwf').style.width=(22+78*p)+'%';$('tname').textContent=vname(actFor(charging.btn,md),variantOf(charging))||ctrl.name;
+    const pw=$('pw');if(charging){pw.classList.add('show');const p=Math.min(1,(performance.now()-charging.t0)/900);$('pwf').style.width=(22+78*p)+'%';$('tname').textContent=chargeName(charging,md)||ctrl.name;
       if(!charging.kb&&!charging.gp)charging.el.dataset.dir=variantOf(charging)}
     else{pw.classList.remove('show');$('tname').textContent=ctrl.name}
     selRing.visible=true;selRing.position.set(ctrl.x,.025,ctrl.z)}
@@ -1298,10 +1320,10 @@ function updHud(dt){
     if(charging&&charging.aim){
       // mira direta: o direcional aponta a zona (solto = ponto mais aberto da defesa), e a mira desliza até lá
       const j=aimJoy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y,mg=Math.hypot(j.x,j.y);
-      const vv=charging.jmp?'down':variantOf(charging),dep={fwd:7.3,up:7.1,back:1.9,down:4.2,tap:5.2}[vv]||5.2,gx=mg<.15?dep:clamp(dep+fw*3.4,1.2,8.4),gz=mg<.15?ATK.bz:clamp(lt*4.1,-4.1,4.1),k=Math.min(1,dt*14);ATK.x+=(gx-ATK.x)*k;ATK.z+=(gz-ATK.z)*k}
+      const vv=variantOf(charging),dep={fwd:7.3,up:7.1,back:1.9,down:4.2,tap:5.2}[vv]||5.2,gx=mg<.15?dep:clamp(dep+fw*3.4,1.2,8.4),gz=mg<.15?ATK.bz:clamp(lt*4.1,-4.1,4.1),k=Math.min(1,dt*14);ATK.x+=(gx-ATK.x)*k;ATK.z+=(gz-ATK.z)*k}
     const tg=charging&&charging.aim?ATK:queued.tgt,pw=charging?.22+.78*Math.min(1,(performance.now()-charging.t0)/900):queued.power;
     const col=pw>.9?0xff5a4d:0xff8a3d;aimRing.visible=true;aimRing.position.set(tg.x,.03,tg.z);aimRing.material.color.setHex(col);
-    const v=charging&&charging.aim?(charging.jmp?'down':variantOf(charging)):queued.variant;if(pred&&recv===0)drawAttack(v,pw,new THREE.Vector3(pred.x,v==='down'?2.6:1.2,pred.z),new THREE.Vector3(tg.x,BR,tg.z),col);else SRV.line.visible=false}
+    const J2=charging&&charging.aim?charging.jmp:queued.variant==='down',v=charging&&charging.aim?(charging.jmp&&variantOf(charging)==='tap'?'fwd':variantOf(charging)):({finta:'back',sharkfundo:'fwd',sharklob:'up'}[queued.combo]||queued.variant);if(pred&&recv===0)drawAttack(v,pw,new THREE.Vector3(pred.x,J2?2.6:1.2,pred.z),new THREE.Vector3(tg.x,BR,tg.z),col);else SRV.line.visible=false}
   else{aimRing.visible=false;if(!(state==='serve'&&ball.live===false&&mode()==='saque'))SRV.line.visible=false}
   for(const [k,el] of [['passe',$('bP')],['lanc',$('bL')],['chute',$('bC')]])el.classList.toggle('ready',!!queued&&btnOf(queued.act)===k);
 }
