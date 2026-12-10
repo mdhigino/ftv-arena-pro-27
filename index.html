@@ -514,7 +514,9 @@ const ROSTER=[
   {id:'binha',file:'atleta_raposa.json',model:'raposa',nome:'Binha',at:{"vel": 1.022, "salto": 0.998, "prec": 0.94, "forca": 0.967, "estilo": "tecnico", "esp": "pingo", "fis": "veloz", "lado": "E", "alt": 1.88, "altInfo": true}},
   {id:'titio',file:'atleta_titio.json',model:'titio',nome:'Titio',at:{"vel": 0.99, "salto": 1.043, "prec": 0.874, "forca": 1.037, "estilo": "tecnico", "esp": "aguia", "fis": "resistente", "lado": "D", "alt": 1.73, "altInfo": true}},
   {id:'tutu',file:'atleta_tutu.json',model:'tutu',nome:'Tutu',at:{"vel": 1.033, "salto": 1.027, "prec": 0.958, "forca": 1.038, "estilo": "forte", "esp": "shark", "fis": "veloz", "lado": "D", "alt": 1.73, "altInfo": true}},
-  {id:'edu',file:'atleta_edu.json',model:'edu',nome:'Edu',at:{"vel": 1.008, "salto": 1.016, "prec": 0.918, "forca": 1.002, "estilo": "tecnico", "esp": "cabecada", "fis": "resistente", "lado": "E", "alt": 1.8, "altInfo": true}}];
+  {id:'edu',file:'atleta_edu.json',model:'edu',nome:'Edu',at:{"vel": 1.008, "salto": 1.016, "prec": 0.918, "forca": 1.002, "estilo": "tecnico", "esp": "cabecada", "fis": "resistente", "lado": "E", "alt": 1.8, "altInfo": true}},
+  {id:'frank',file:'atleta_frank.json',model:'frank',nome:'Frank',at:{"vel": 1.02, "salto": 1.05, "prec": 0.93, "forca": 1.05, "estilo": "tecnico", "esp": "shark", "fis": "resistente", "lado": "D", "alt": 1.84, "altInfo": true}},
+  {id:'miltinho',file:'atleta_miltinho.json',model:'miltinho',nome:'Miltinho',at:{"vel": 1.02, "salto": 1.02, "prec": 0.87, "forca": 1.0, "estilo": "tecnico", "esp": "cabecada", "fis": "resistente", "lado": "E", "alt": 1.74, "altInfo": true}}];
 const RID=id=>ROSTER.find(a=>a.id===id);
 // uniformes: a camisa e o short de cada atleta são recoloridos na textura (máscaras feitas a partir das peças de roupa)
 const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul',nome:'Azul',top:'#2d7ff9',bot:'#f2f2f2'},{id:'verde',nome:'Verde',top:'#22a35a',bot:'#f2f2f2'},
@@ -528,7 +530,7 @@ const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.p
   gaucho:{'Human.elvs_swimwear_micro_shorts':'mask_gaucho_bot.png'},
   cacau:{'Human.elvs_male_tankshirt1':'mask_cacau_top.png','Human.elvs_swimwear_micro_shorts':'mask_cacau_bot.png'},
   raposa:{'Human.drednicolson_short-tail_camo_tee':'mask_raposa_top.png','Human.elvs_swimwear_micro_shorts':'mask_raposa_bot.png'}};
-{const TOPS={iceman:'elvs_male_logo_tshirt1',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_logo_tshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',indio:null,porto:null};
+{const TOPS={iceman:'elvs_male_logo_tshirt1',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_logo_tshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',frank:'mindfront_tank_top_01',miltinho:'elvs_male_tankshirt1',indio:null,porto:null};
   for(const m in TOPS){const o={'Human.elvs_swimwear_micro_shorts':'mask_bot.png'};if(TOPS[m])o['Human.'+TOPS[m]]='mask_top.png';MASKS[m]=o}}
 const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',defensor:'Defensor',pingo:'Pingueiro'};
 const ESPN={pingo:'Pingo',shark:'Shark',aguia:'Voo da Águia',cabecada:'Cabeçada'},FISN={veloz:'Veloz',resistente:'Resistente'};
@@ -744,13 +746,18 @@ function stepBall(dt){
     const zc=ball.p.z,yc=ball.p.y,toT=ball.p.x<0?0:1;
     for(const b of teams[toT]){
       if(b.jumping&&b.jumpKind.startsWith('block')&&Math.abs(b.x)<1.5&&Math.abs(zc-b.z)<(b.jumpKind==='blockShark'?1.05:.8)&&yc>b.y+1.55&&yc<b.y+(b.jumpKind==='blockShark'?2.75:2.4)){
-        // o bloqueio devolve a bola pra dentro da quadra de quem atacou; no seu bloqueio o direcional escolhe o lado (e frente/trás a profundidade)
-        ball.p.x=sideS(1-toT)*.25;ball.spin=0;const so=sideS(1-toT),shk=b.jumpKind==='blockShark';let bx,bz;
+        // o bloqueio segue a batida: ataque fraco morre perto da rede, pancada volta forte e funda; pegar na ponta do bloqueio desvia pro lado (pode sair).
+        // quanto mais limpo o bloqueio (no meio, bola menos forte), mais o seu direcional manda na bola; bloqueio de shark (pé) controla melhor
+        const shk=b.jumpKind==='blockShark',so=sideS(1-toT),sp=Math.hypot(ball.v.x,ball.v.y,ball.v.z),hard=clamp((sp-9)/13,0,1);
+        const w=shk?1.05:.8,off=clamp((zc-b.z)/w,-1,1),edge=Math.abs(off);
+        const ctl=clamp((toT===0?1:.75)*(shk?1.1:1)*(1-edge*.75)*(1-hard*.5),.05,1);
+        let bx=1.3+hard*5.6+edge*1.6+rnd(-.7,.7),bz=zc+ball.v.z*.3+off*(1.6+2.6*hard)+rnd(-.5,.5);
         if(toT===0){const j=joy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y,mg=Math.hypot(j.x,j.y);
-          bx=mg<.2?rnd(1.6,3.2):clamp(2.6+fw*2.6,1,6.8);bz=mg<.2?clamp(bestAim(teams[1]),-3.4,3.4):clamp(lt*3.8,-3.9,3.9)}
-        else{bx=rnd(1.2,5);bz=clamp(bestAim(teams[0])+rnd(-1,1),-3.6,3.6)}
-        const e=toT===0?.35:.5,bt=new THREE.Vector3(so*Math.abs(bx+gauss()*e),BR,clamp(bz+gauss()*e,-4.6,4.6));
-        if(shk)launchSpd(ball.p,bt,10+rnd(0,3));else launchApex(ball.p,bt,Math.max(ball.p.y+.4,2.6+rnd(0,.8)),false);
+          const ux=mg<.2?bx:clamp(2.8+fw*3,1,7),uz=mg<.2?bestAim(teams[1]):clamp(lt*3.9,-3.9,3.9),k=mg<.2?ctl*.5:ctl;bx+=(ux-bx)*k;bz+=(uz-bz)*k}
+        else{const k=ctl*.55;bz+=(bestAim(teams[0])-bz)*k;bx+=(rnd(1.5,5)-bx)*k}
+        const e=.25+(1-ctl)*1.1;ball.p.x=so*.25;ball.spin=0;
+        const bt=new THREE.Vector3(so*Math.max(.6,bx+gauss()*e),BR,bz+gauss()*e);
+        if(shk||hard>.45)launchSpd(ball.p,bt,(shk?7:5)+sp*.42);else launchApex(ball.p,bt,Math.max(ball.p.y+.4,2.5+rnd(0,.9)),false);
         lastTeam=toT;touches=[0,0];lastP=null;queued=toT===0?null:queued;
         call('BLOQUEIO!',true);sfxHit(.8);onTraj();return;
       }
