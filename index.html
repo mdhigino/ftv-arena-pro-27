@@ -600,12 +600,9 @@ const UNIS=[{id:'amarelo',nome:'Amarelo',top:'#ffd23f',bot:'#0a1d33'},{id:'azul'
 const UID=id=>UNIS.find(u=>u.id===id)||UNIS[0];
 const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.png',Bottommat:'mask_j2_Bottommat.png'},ch08:{Ch08_body1:'mask_ch08_Ch08_body1.png'},
   ch12:{Ch12_body:'mask_ch12_Ch12_body.png'},ch28:{Ch28_body:'mask_ch28_Ch28_body.png'},ch31:{Ch31_body:'mask_ch31_Ch31_body.png'},ch42:{Ch42_Body:'mask_ch42_Ch42_Body.png'},
-  titio:{'Human.drednicolson_short-tail_camo_tee':'mask_titio_top.png','Human.elvs_swimwear_micro_shorts':'mask_titio_bot.png'},
   paredao:{'Human.elvs_male_athletic_tank1':'mask_paredao_top.png','Human.elvs_swimwear_micro_shorts':'mask_paredao_bot.png'},
-  gaucho:{'Human.elvs_swimwear_micro_shorts':'mask_gaucho_bot.png'},
-  cacau:{'Human.elvs_male_tankshirt1':'mask_cacau_top.png','Human.elvs_swimwear_micro_shorts':'mask_cacau_bot.png'},
-  raposa:{'Human.drednicolson_short-tail_camo_tee':'mask_raposa_top.png','Human.elvs_swimwear_micro_shorts':'mask_raposa_bot.png'}};
-{const TOPS={iceman:'elvs_male_logo_tshirt1',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_logo_tshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',frank:'mindfront_tank_top_01',miltinho:'elvs_male_tankshirt1',indio:null,porto:null};
+  cacau:{'Human.elvs_male_tankshirt1':'mask_cacau_top.png','Human.elvs_swimwear_micro_shorts':'mask_cacau_bot.png'}};
+{const TOPS={iceman:'elvs_male_athletic_tank1',titio:'mindfront_tank_top_01',raposa:'elvs_male_athletic_tank1',gaucho:'mindfront_tank_top_01',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_tankshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',frank:'mindfront_tank_top_01',miltinho:'elvs_male_tankshirt1',indio:'elvs_male_tankshirt1',porto:'elvs_male_athletic_tank1'};
   for(const m in TOPS){const o={'Human.elvs_swimwear_micro_shorts':'mask_bot.png'};if(TOPS[m])o['Human.'+TOPS[m]]='mask_top.png';MASKS[m]=o}}
 const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',defensor:'Defensor',pingo:'Pingueiro'};
 const ESPN={pingo:'Pingo',shark:'Shark',aguia:'Voo da Águia',cabecada:'Cabeçada'},FISN={veloz:'Veloz',resistente:'Resistente'};
