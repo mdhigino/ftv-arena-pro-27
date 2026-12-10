@@ -247,6 +247,8 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 #sel nav button{min-height:38px;padding:0 14px;border-radius:19px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:15px}
 #sel nav button.sel{background:var(--y);color:var(--navy);border-color:var(--y)}
 #sel nav button[data-t="1"].sel{background:#2d7ff9;color:#fff;border-color:#2d7ff9}
+
+.kitRow{display:flex;align-items:center;gap:6px;padding:6px 14px 0;flex-wrap:wrap;font-size:15px;font-weight:700}.kitRow button{min-height:32px;padding:0 12px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;font-size:14px}.kitRow button.sel{background:#fff;color:#0d3b66;border-color:#fff}
 #uniRow{display:flex;align-items:center;gap:8px;padding:8px 14px 0;flex-wrap:wrap;font-size:15px;font-weight:700}
 #uniRow button{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0;position:relative;overflow:hidden}
 #uniRow button i{position:absolute;left:0;right:0;bottom:0;height:38%}
@@ -602,14 +604,15 @@ const MASKS={j1:{Ch38_body:'mask_j1_Ch38_body.png'},j2:{Topmat:'mask_j2_Topmat.p
   ch12:{Ch12_body:'mask_ch12_Ch12_body.png'},ch28:{Ch28_body:'mask_ch28_Ch28_body.png'},ch31:{Ch31_body:'mask_ch31_Ch31_body.png'},ch42:{Ch42_Body:'mask_ch42_Ch42_Body.png'},
   paredao:{'Human.elvs_male_athletic_tank1':'mask_paredao_top.png','Human.elvs_swimwear_micro_shorts':'mask_paredao_bot.png'},
   cacau:{'Human.elvs_male_tankshirt1':'mask_cacau_top.png','Human.elvs_swimwear_micro_shorts':'mask_cacau_bot.png'}};
-{const TOPS={iceman:'elvs_male_athletic_tank1',titio:'mindfront_tank_top_01',raposa:'elvs_male_athletic_tank1',gaucho:'mindfront_tank_top_01',tata:'elvs_male_athletic_tank1',sandry:'mindfront_tank_top_01',zeroum:'mindfront_tank_top_01',begas:'elvs_male_tankshirt1',tutu:'elvs_male_tankshirt1',edu:'elvs_male_athletic_tank1',frank:'mindfront_tank_top_01',miltinho:'elvs_male_tankshirt1',indio:'elvs_male_tankshirt1',porto:'elvs_male_athletic_tank1'};
-  for(const m in TOPS){const o={'Human.elvs_swimwear_micro_shorts':'mask_bot.png'};if(TOPS[m])o['Human.'+TOPS[m]]='mask_top.png';MASKS[m]=o}}
+// kit único: todos usam as mesmas peças (2 regatas e camisa manga curta + short); o time escolhe a peça e a cor
+const KITS=[{id:'regata',nome:'Regata',mat:'Human.mindfront_tank_top_01'},{id:'regata2',nome:'Regata larga',mat:'Human.elvs_male_tankshirt1'},{id:'camisa',nome:'Camisa manga curta',mat:'Human.elvs_male_logo_tshirt1'}];
+{for(const a of ROSTER){const o={'Human.elvs_swimwear_micro_shorts':'mask_bot.png'};for(const k of KITS)o[k.mat]='mask_top.png';MASKS[a.model]=o}}
 const ESTN={tecnico:'Técnico',forte:'Forte',agressivo:'Agressivo',defensor:'Defensor',pingo:'Pingueiro'};
 const ESPN={pingo:'Pingo',shark:'Shark',aguia:'Voo da Águia',cabecada:'Cabeçada'},FISN={veloz:'Veloz',resistente:'Resistente'};
 const rt=(v,a,b,inv)=>Math.round(clamp(inv?(b-v)/(b-a):(v-a)/(b-a),0,1)*29+68);
 const RAT=a=>{const r={VEL:rt(a.vel,.95,1.1),SAL:rt(a.salto,.93,1.13),PRE:rt(a.prec,.78,1.1,true),FOR:rt(a.forca,.9,1.15)};r.OVR=Math.round((r.VEL+r.SAL+r.PRE+r.FOR)/4);return r};
 (function(){const S=cfg.sel,ok=S&&[...(S.t0||[]),...(S.t1||[])].length===4&&new Set([...S.t0,...S.t1]).size===4&&[...S.t0,...S.t1].every(RID);
-  if(!cfg.uni||!cfg.uni.length)cfg.uni=['amarelo','azul'];
+  if(!cfg.uni||!cfg.uni.length)cfg.uni=['amarelo','azul'];if(!cfg.kit||cfg.kit.length!==2)cfg.kit=['regata','regata'];
   if(!ok){const o=ROSTER.map(a=>a.id).filter(i=>i!=='iceman'&&i!=='indio').sort(()=>Math.random()-.5);cfg.sel={t0:['iceman','indio'],t1:[o[0],o[1]]}}})();
 function applyAttrs(){for(const p of all){const a=RID(cfg.sel['t'+p.team][p.idx]);p.at=a.at;p.name=a.nome;if(p.rig){const k=(a.at.alt||1.8)/1.8;p.rig.inner.scale.setScalar(p.rig.bs*k);p.rig.inner.position.y=p.rig.by*k}}}
 applyAttrs();
@@ -1187,11 +1190,13 @@ async function uniTex(id,matName,orig,uni){
     d[i]=Math.min(255,C[0]*k);d[i+1]=Math.min(255,C[1]*k);d[i+2]=Math.min(255,C[2]*k)}
   x.putImageData(D,0,0);const t=new THREE.CanvasTexture(c);t.flipY=orig.flipY;t.encoding=orig.encoding;t.wrapS=orig.wrapS;t.wrapT=orig.wrapT;t.anisotropy=orig.anisotropy;
   return UTEX[key]=t}
+const mN=n=>(n||'').replace(/\.\d+$/,'');
 async function dressPlayer(p){
   if(!p.rig)return;const id=RID(p.charId)&&RID(p.charId).model||p.charId,uni=UID(cfg.uni[p.team]),mats=[];
-  p.rig.inner.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(MASKS[id]&&MASKS[id][m.name]&&!mats.includes(m))mats.push(m)})});
+  {const K=(KITS.find(k=>k.id===(cfg.kit&&cfg.kit[p.team]))||KITS[0]).mat,all=KITS.map(k=>k.mat);p.rig.inner.traverse(o=>{if(!o.isMesh)return;const n=[].concat(o.material).map(m=>m&&mN(m.name)).find(x=>all.includes(x));if(n)o.visible=n===K})}
+  p.rig.inner.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(MASKS[id]&&MASKS[id][mN(m.name)]&&!mats.includes(m))mats.push(m)})});
   for(const m of mats){if(!m.userData.orig)m.userData.orig=m.map;const o=m.userData.orig;if(!o||!o.image)continue;
-    try{m.map=uni.id==='orig'?o:await uniTex(id,m.name,o,uni)}catch(e){console.warn('uniforme',e);m.map=o}m.needsUpdate=true}
+    try{m.map=uni.id==='orig'?o:await uniTex(id,mN(m.name),o,uni)}catch(e){console.warn('uniforme',e);m.map=o}m.needsUpdate=true}
   if(uni.top)p.m.tr.material.color.set(uni.top);else p.m.tr.material.color.set(p.team?0x2d7ff9:0xffd23f);
 }
 // carrega os 4 atletas escolhidos e veste cada jogador; onProg recebe 0..1
@@ -1224,6 +1229,8 @@ function renderSel(){
   const u=$('uniRow'),cur=cfg.uni[selT];u.innerHTML='<span>Uniforme:</span>';
   for(const U of UNIS){const b=document.createElement('button');b.type='button';b.title=U.nome;b.setAttribute('aria-label','Uniforme '+U.nome);if(U.id==='orig')b.className='orig';else{b.style.background=U.top;b.innerHTML=`<i style="background:${U.bot}"></i>`}
     if(U.id===cur)b.classList.add('sel');b.onclick=()=>{cfg.uni[selT]=U.id;if(U.id!=='orig'&&cfg.uni[1-selT]===U.id)cfg.uni[1-selT]=UNIS.find(x=>x.id!==U.id&&x.id!=='orig'&&x.id!==cfg.uni[selT]).id;saveCfg();renderSel()};u.appendChild(b)}
+  {let r=$('kitRow');if(!r){r=document.createElement('div');r.id='kitRow';r.className='kitRow';u.after(r)}r.innerHTML='<span>Roupa:</span>';
+    for(const K of KITS){const b=document.createElement('button');b.type='button';b.textContent=K.nome;if((cfg.kit[selT]||'regata')===K.id)b.classList.add('sel');b.onclick=()=>{cfg.kit[selT]=K.id;saveCfg();renderSel();if(RIG.ok)all.filter(q=>q.team===selT).forEach(dressPlayer)};r.appendChild(b)}}
   const s2=document.createElement('span');s2.className='un';s2.textContent=UID(cur).nome+(cur!=='orig'&&UID(cfg.uni[1-selT]).id!=='orig'?` · adversário: ${UID(cfg.uni[1-selT]).nome}`:'');u.appendChild(s2);
 }
 // toca num atleta: entra na dupla da aba aberta (substitui o 2º; tocando num já escolhido, ele vira o 1º)
