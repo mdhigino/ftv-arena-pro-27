@@ -787,6 +787,8 @@ function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=tru
 
 /* ---------- ponto / saque ---------- */
 function fault(w,why){point(w,why)}
+// comemoração própria de cada atleta (quando ele faz o ponto)
+const CELEB={titio:'titio_cel'},LONGC=new Set(['grito','joelho','titio_cel']);
 function point(w,why){
   if(state!=='rally')return;
   if(TR){state='point';stateT=0;ball.live=false;ball.v.multiplyScalar(.35);ball.v.y=Math.abs(ball.v.y)*.3+1.2;queued=null;trEv({t:'pt',w,why});return}
@@ -795,8 +797,8 @@ function point(w,why){
   showMsg(w===0?'PONTO SEU!':'Ponto da CPU',why);sfxWhistle();crowdCheer(w===0);if(w===0)cheer=1.6;
   if(w!==serving){serving=w;serverIdx[w]=1-serverIdx[w]}
   const scorer=lastTeam===w&&lastP&&lastP.team===w?lastP:null;
-  for(const p of all){let nm='lamenta',from=.3;if(p.team===w){nm='comemora';from=0;if(p===scorer){const c=['comemora2','comemora3','grito','grito','joelho','joelho'].filter(n=>p.rig&&p.rig.acts[n]);if(c.length){nm=c[Math.floor(Math.random()*c.length)];from=nm==='comemora2'?.6:0}}}const busy=p.jumping||p.diving>0||p.stun>0||(p.rig&&p.rig.one&&['shark','sharkB','bicicleta','cabecada','peixinho','levantando','pulo','shark_queda','sharkB_queda','shark_real','aguia','bloq_cabeca','bloq_shark'].includes(p.rig.one.base));
-    if(busy)p.celeb={nm,from,at:p.rig&&p.rig.one?p.rig.one.end:now+.5};else playOne(p,nm,(nm==='grito'||nm==='joelho')?2.5:1.7,from)}
+  for(const p of all){let nm='lamenta',from=.3;if(p.team===w){nm='comemora';from=0;if(p===scorer){const sig=CELEB[p.charId];if(sig&&p.rig&&p.rig.acts[sig]){nm=sig;from=0}else{const c=['comemora2','comemora3','grito','grito','joelho','joelho'].filter(n=>p.rig&&p.rig.acts[n]);if(c.length){nm=c[Math.floor(Math.random()*c.length)];from=nm==='comemora2'?.6:0}}}}const busy=p.jumping||p.diving>0||p.stun>0||(p.rig&&p.rig.one&&['shark','sharkB','bicicleta','cabecada','peixinho','levantando','pulo','shark_queda','sharkB_queda','shark_real','aguia','bloq_cabeca','bloq_shark'].includes(p.rig.one.base));
+    if(busy)p.celeb={nm,from,at:p.rig&&p.rig.one?p.rig.one.end:now+.5};else playOne(p,nm,LONGC.has(nm)?2.5:1.7,from)}
 }
 function place(p,x,z){if(p.rig)p.rig.one=null;Object.assign(p,{celeb:null,ret:false,x,z,vx:0,vz:0,y:0,vy:0,jumping:false,jumpKind:'',diving:0,stun:0,anim:null,blockAt:0,leave:false,planShark:false});p.face=x<0?Math.PI/2:-Math.PI/2;p.home={x,z}}
 let aiServeAt=0;
@@ -1011,7 +1013,7 @@ function updPlayer(p,dt){
   if(s*p.x<.3)p.x=s*.3;p.x=clamp(p.x,-13,13);p.z=clamp(p.z,-7,7);
   if(p.jumping&&p.blockGlide){const g=p.blockGlide,dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz),st=Math.min(d,9*dt);if(d>.02){p.x+=dx/d*st;p.z+=dz/d*st}}
   if(p.jumping){p.vy-=G*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0;p.jumping=false;p.blockGlide=null;if(p.jumpKind!=='hop'&&p.stun<=0)p.stun=p.jumpKind==='shark'?(p.landStun||.25):.22;p.jumpKind='';p.vx*=.3;p.vz*=.3}}
-  if(p.celeb&&now>=p.celeb.at&&!p.jumping&&p.stun<=0&&!p.fallAt){if(state==='point')playOne(p,p.celeb.nm,(p.celeb.nm==='grito'||p.celeb.nm==='joelho')?2.3:1.3,p.celeb.from);p.celeb=null}
+  if(p.celeb&&now>=p.celeb.at&&!p.jumping&&p.stun<=0&&!p.fallAt){if(state==='point')playOne(p,p.celeb.nm,LONGC.has(p.celeb.nm)?2.3:1.3,p.celeb.from);p.celeb=null}
   if(p.fallAt&&now>=p.fallAt){p.fallAt=0;if(p.jumpKind==='shark'){playOne(p,'bicicleta',1.55,1.0);addMark('bm',p.x+sideS(T)*.6,p.z,p.face,1.2,2.6)}}
   if(p.getUp&&now>=p.getUp){p.getUp=0;playOne(p,'levantando',.7,1.1,1.6)}
   if(p.blockAt&&now>=p.blockAt){p.blockAt=0;jump(p,3.7,'blockHead')}
