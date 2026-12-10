@@ -1211,11 +1211,11 @@ $('selGo').onclick=()=>{const b=$('selGo');if(b.disabled)return;
   loadTeams(f=>{b.textContent=`CARREGANDO… ${Math.round(f*100)}%`}).then(go).catch(e=>{console.warn(e);b.disabled=false;b.textContent='TENTAR DE NOVO';call('Não deu para carregar o atleta. Verifique a internet.')})};
 
 /* ---------- campeonatos: CFTV (chave dos vencedores e dos perdedores, perdeu 2 tá fora) e LPF (2 grupos de 4, semi e final) ---------- */
-const DUPLAS=[['iceman','indio'],['tata','guibr'],['sandry','brasa'],['zeroum','porto'],['begas','et'],['binha','titio'],['tutu','edu'],['frank','miltinho']];
+const DUPLAS=[['iceman','indio'],['tata','guibr'],['sandry','brasa'],['zeroum','titio'],['begas','porto'],['binha','et'],['tutu','edu'],['frank','miltinho']];
 const dN=i=>DUPLAS[i].map(x=>RID(x).nome).join(' / '),dO=i=>Math.round(DUPLAS[i].reduce((t,x)=>t+RAT(RID(x).at).OVR,0)/2);
 const CFMT={cftv:{nome:'CFTV · Copa Pro Futevôlei',d:'8 duplas · chave dos vencedores e chave dos perdedores · perdeu 2, tá fora'},lpf:{nome:'LPF · Liga Pro Futevôlei',d:'8 duplas em 2 grupos de 4 · todos contra todos no grupo · 2 melhores de cada vão à semifinal'}};
-let CAMP=null,CSET={fmt:'cftv',me:0};try{CAMP=JSON.parse(localStorage.getItem('ftv-camp')||'null')}catch(_){}
-const campSave=()=>{try{localStorage.setItem('ftv-camp',JSON.stringify(CAMP))}catch(_){}};
+let CAMP=null,CSET={fmt:'cftv',me:0};try{CAMP=JSON.parse(localStorage.getItem('ftv-camp2')||'null')}catch(_){}
+const campSave=()=>{try{localStorage.setItem('ftv-camp2',JSON.stringify(CAMP))}catch(_){}};
 function campNew(fmt,me){const s=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5),M=[];const m=(id,r,sa,sb,fin)=>M.push({id,r,sa,sb,fin:!!fin,res:null});const W=id=>({w:id}),L=id=>({l:id}),S=i=>({s:s[i]});
   if(fmt==='cftv'){const V='Chave dos vencedores',P='Chave dos perdedores';
     m('w1',V+' · 1ª rodada',S(0),S(7));m('w2',V+' · 1ª rodada',S(3),S(4));m('w3',V+' · 1ª rodada',S(1),S(6));m('w4',V+' · 1ª rodada',S(2),S(5));
