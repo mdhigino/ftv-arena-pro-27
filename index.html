@@ -697,7 +697,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   if(!own&&!serve&&pred){const d0=D();for(const q of teams[1-T]){const d=Math.hypot(q.x-pred.lx,q.z-pred.lz);q.react=now+d0.read+(d>3.5?.3:d>2?.15:0)+(part==='cabeça'?.1:0)+(variant==='back'||variant==='up'?.12:0)}}
 }
 function startDive(p){if(p.diving>0||p.stun>0||p.jumping)return;const tx=pred&&recv===p.team?pred.x:ball.p.x,tz=pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
-function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'&&p.rig&&p.rig.acts.bloq_shark)playOne(p,'bloq_shark',1.1,.05);else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
+function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'&&p.rig&&p.rig.acts.bloq_shark)playOne(p,'bloq_shark',1.1,.05);else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
 
 /* ---------- ponto / saque ---------- */
 function fault(w,why){point(w,why)}
@@ -708,7 +708,7 @@ function point(w,why){
   showMsg(w===0?'PONTO SEU!':'Ponto da CPU',why);sfxWhistle();crowdCheer(w===0);if(w===0)cheer=1.6;
   if(w!==serving){serving=w;serverIdx[w]=1-serverIdx[w]}
   const scorer=lastTeam===w&&lastP&&lastP.team===w?lastP:null;
-  for(const p of all){let nm='lamenta',from=.3;if(p.team===w){nm='comemora';from=0;if(p===scorer){const c=['comemora2','comemora3'].filter(n=>p.rig&&p.rig.acts[n]);if(c.length){nm=c[Math.floor(Math.random()*c.length)];from=nm==='comemora2'?.6:0}}}const busy=p.jumping||p.diving>0||p.stun>0||(p.rig&&p.rig.one&&['shark','sharkB','bicicleta','cabecada','peixinho','levantando','pulo','shark_queda','sharkB_queda','aguia','bloq_cabeca','bloq_shark'].includes(p.rig.one.base));
+  for(const p of all){let nm='lamenta',from=.3;if(p.team===w){nm='comemora';from=0;if(p===scorer){const c=['comemora2','comemora3'].filter(n=>p.rig&&p.rig.acts[n]);if(c.length){nm=c[Math.floor(Math.random()*c.length)];from=nm==='comemora2'?.6:0}}}const busy=p.jumping||p.diving>0||p.stun>0||(p.rig&&p.rig.one&&['shark','sharkB','bicicleta','cabecada','peixinho','levantando','pulo','shark_queda','sharkB_queda','shark_real','aguia','bloq_cabeca','bloq_shark'].includes(p.rig.one.base));
     if(busy)p.celeb={nm,from,at:p.rig&&p.rig.one?p.rig.one.end:now+.5};else playOne(p,nm,1.7,from)}
 }
 function place(p,x,z){if(p.rig)p.rig.one=null;Object.assign(p,{celeb:null,ret:false,x,z,vx:0,vz:0,y:0,vy:0,jumping:false,jumpKind:'',diving:0,stun:0,anim:null,blockAt:0,leave:false,planShark:false});p.face=x<0?Math.PI/2:-Math.PI/2;p.home={x,z}}
@@ -953,7 +953,7 @@ function pose(p,dt){
 /* ---------- atletas 3D (Mixamo) ---------- */
 const RIG={ok:false,clipsJSON:null};
 const HIPS_REF=194.67,FLAT=new Set(['pulo','cabeca','bloq_cabeca','bloq_shark','finta','bloq_cabeca_M','bloq_shark_M','finta_M']),LOOPS=new Set(['parado','paradoA','correr','lateral_esq','lateral_dir','recuo']);
-const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:1.2,pulo:.87,peixinho:.75,ombro:.88,ombro_atk:.36,pingo:.55,lobby:.55,rasante:.55,finta:.18,bloq_cabeca:.42,bloq_shark:.42,reflexo:.18,aguia:.35,shark_queda:.4,sharkB_queda:.45,saque:.85};CT.chute=.85;
+const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:1.2,pulo:.87,peixinho:.75,ombro:.88,ombro_atk:.36,pingo:.55,lobby:.55,rasante:.55,finta:.18,bloq_cabeca:.42,bloq_shark:.42,reflexo:.18,aguia:.35,shark_queda:.4,sharkB_queda:.45,shark_real:.38,saque:.85};CT.chute=.85;
 function prepChar(gltf){
   const root=gltf.scene;root.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(root),h=bb.max.y-bb.min.y;
@@ -997,7 +997,7 @@ function playOne(p,name,dur,from,ts){
   const A=r.acts[name].a;
   A.reset();A.timeScale=ts||1;A.time=from!=null?from:Math.max(0,(CT[base]||0)-.08);A.play();r.one={name,base,end:now+(dur||.75)};
 }
-const LOCKA=new Set(['shark','sharkB','bicicleta','cabecada','peixinho','pulo','levantando','shark_queda','sharkB_queda','aguia','bloq_cabeca','bloq_shark','finta']);
+const LOCKA=new Set(['shark','sharkB','bicicleta','cabecada','peixinho','pulo','levantando','shark_queda','sharkB_queda','shark_real','aguia','bloq_cabeca','bloq_shark','finta']);
 function rigUpdate(p,dt,sp){
   const r=p.rig;if(r.one&&now>r.one.end)r.one=null;
   // se o atleta está se deslocando e o movimento do toque já passou (ou é comemoração), as pernas voltam a andar/correr em vez de deslizar
