@@ -1213,15 +1213,17 @@ $('selGo').onclick=()=>{const b=$('selGo');if(b.disabled)return;
 /* ---------- campeonatos: CFTV (chave dos vencedores e dos perdedores, perdeu 2 tá fora) e LPF (2 grupos de 4, semi e final) ---------- */
 const DUPLAS=[['iceman','indio'],['tata','guibr'],['sandry','brasa'],['zeroum','titio'],['begas','porto'],['binha','et'],['tutu','edu'],['frank','miltinho']];
 const dN=i=>DUPLAS[i].map(x=>RID(x).nome).join(' / '),dO=i=>Math.round(DUPLAS[i].reduce((t,x)=>t+RAT(RID(x).at).OVR,0)/2);
-const CFMT={cftv:{nome:'CFTV · Copa Pro Futevôlei',d:'8 duplas · chave dos vencedores e chave dos perdedores · perdeu 2, tá fora'},lpf:{nome:'LPF · Liga Pro Futevôlei',d:'8 duplas em 2 grupos de 4 · todos contra todos no grupo · 2 melhores de cada vão à semifinal'}};
-let CAMP=null,CSET={fmt:'cftv',me:0};try{CAMP=JSON.parse(localStorage.getItem('ftv-camp2')||'null')}catch(_){}
-const campSave=()=>{try{localStorage.setItem('ftv-camp2',JSON.stringify(CAMP))}catch(_){}};
+const CFMT={cftv:{nome:'CFTV · Copa Pro Futevôlei',d:'8 duplas · 1ª rodada, chave vencedora e chave perdedora, quartas, semifinal e final'},lpf:{nome:'LPF · Liga Pro Futevôlei',d:'8 duplas em 2 grupos de 4 · todos contra todos no grupo · 2 melhores de cada vão à semifinal'}};
+let CAMP=null,CSET={fmt:'cftv',me:0};try{CAMP=JSON.parse(localStorage.getItem('ftv-camp3')||'null')}catch(_){}
+const campSave=()=>{try{localStorage.setItem('ftv-camp3',JSON.stringify(CAMP))}catch(_){}};
 function campNew(fmt,me){const s=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5),M=[];const m=(id,r,sa,sb,fin)=>M.push({id,r,sa,sb,fin:!!fin,res:null});const W=id=>({w:id}),L=id=>({l:id}),S=i=>({s:s[i]});
-  if(fmt==='cftv'){const V='Chave dos vencedores',P='Chave dos perdedores';
-    m('w1',V+' · 1ª rodada',S(0),S(7));m('w2',V+' · 1ª rodada',S(3),S(4));m('w3',V+' · 1ª rodada',S(1),S(6));m('w4',V+' · 1ª rodada',S(2),S(5));
-    m('w5',V+' · semifinal',W('w1'),W('w2'));m('w6',V+' · semifinal',W('w3'),W('w4'));m('l1',P+' · 1ª rodada',L('w1'),L('w2'));m('l2',P+' · 1ª rodada',L('w3'),L('w4'));
-    m('w7',V+' · final',W('w5'),W('w6'));m('l3',P+' · 2ª rodada',W('l1'),L('w6'));m('l4',P+' · 2ª rodada',W('l2'),L('w5'));m('l5',P+' · 3ª rodada',W('l3'),W('l4'));
-    m('l6',P+' · final',W('l5'),L('w7'));m('f','GRANDE FINAL',W('w7'),W('l6'),1)}
+  if(fmt==='cftv'){// formato da Copa: 1ª rodada, chave vencedora e perdedora, quartas, semifinal e final
+    m('j1','Jogo 1 · 1ª rodada',S(0),S(1));m('j2','Jogo 2 · 1ª rodada',S(2),S(3));m('j3','Jogo 3 · 1ª rodada',S(4),S(5));m('j4','Jogo 4 · 1ª rodada',S(6),S(7));
+    m('j5','Jogo 5 · Chave vencedora',W('j1'),W('j2'));m('j6','Jogo 6 · Chave vencedora',W('j3'),W('j4'));
+    m('j7','Jogo 7 · Chave perdedora',L('j1'),L('j2'));m('j8','Jogo 8 · Chave perdedora',L('j3'),L('j4'));
+    m('j9','Jogo 9 · Quartas',W('j7'),L('j5'));m('j10','Jogo 10 · Quartas',W('j8'),L('j6'));
+    m('j11','Jogo 11 · Semifinal',W('j5'),W('j9'));m('j12','Jogo 12 · Semifinal',W('j6'),W('j10'));
+    m('f','Jogo 13 · FINAL',W('j11'),W('j12'),1)}
   else{const G={A:[s[0],s[1],s[2],s[3]],B:[s[4],s[5],s[6],s[7]]},RR=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
     for(let k=0;k<6;k++)for(const g of ['A','B']){const [x,y]=RR[k];m(g+k,`Grupo ${g} · ${Math.floor(k/2)+1}ª rodada`,{s:G[g][x]},{s:G[g][y]})}
     m('s1','Semifinal',{g:'A',p:0},{g:'B',p:1});m('s2','Semifinal',{g:'B',p:0},{g:'A',p:1});m('f','FINAL',W('s1'),W('s2'),1);CAMP={fmt,me,M,G};campSave();campStep();return}
@@ -1244,7 +1246,7 @@ function cOut(){if(!CAMP||CAMP.champ!=null)return false;if(cNext())return false;
 function cLine(m,full){const nx=cNext(),me=m.a===CAMP.me||m.b===CAMP.me,nm=d=>d==null?'<i style="opacity:.5">a definir</i>':dN(d);
   const t=m.res?m.res.sets:null,sa=t?(m.fin?t.filter(x=>x[0]>x[1]).length:t[0][0]):'',sb=t?(m.fin?t.filter(x=>x[1]>x[0]).length:t[0][1]):'';
   const row=(d,sc,w)=>`<div class="row${w?' w':''}${d===CAMP.me&&d!=null?' u':''}"><span>${nm(d)}</span><b>${sc}</b></div>`;
-  return `<div class="cmt${me?' me':''}${nx===m?' nx':''}"><span class="r">${full?m.r:m.r.split(' · ').pop()}${nx===m?'<br><em>seu jogo</em>':''}</span><div class="t2">${row(m.a,sa,m.res&&m.res.w===0)}${row(m.b,sb,m.res&&m.res.w===1)}${t&&m.fin?`<div class="st">${t.map(x=>x.join('-')).join(' · ')}</div>`:''}</div></div>`}
+  return `<div class="cmt${me?' me':''}${nx===m?' nx':''}"><span class="r">${full?m.r:(CAMP.fmt==='cftv'?m.r.split(' · ')[0]:m.r.split(' · ').pop())}${nx===m?'<br><em>seu jogo</em>':''}</span><div class="t2">${row(m.a,sa,m.res&&m.res.w===0)}${row(m.b,sb,m.res&&m.res.w===1)}${t&&m.fin?`<div class="st">${t.map(x=>x.join('-')).join(' · ')}</div>`:''}</div></div>`}
 function renderCamp(){const B=$('campBody'),F=$('campFoot');
   if(!CAMP){$('campT').textContent='Novo campeonato';
     B.innerHTML=`<h3>Formato</h3><div class="cfmt">${Object.entries(CFMT).map(([k,v])=>`<button data-f="${k}" class="${CSET.fmt===k?'sel':''}"><b>${v.nome}</b><span>${v.d}. Na final: 2 sets e, se empatar, 3º set até 15.</span></button>`).join('')}</div>
@@ -1256,7 +1258,11 @@ function renderCamp(){const B=$('campBody'),F=$('campFoot');
   if(CAMP.champ!=null)h+=`<div class="champ">🏆 Campeão: ${dN(CAMP.champ)}${CAMP.champ===CAMP.me?' — É VOCÊ!':''}</div>`;
   else if(cOut())h+=`<div class="champ" style="font-size:19px;color:#fff">Sua dupla foi eliminada. Simule para ver quem leva o título.</div>`;
   const M=CAMP.M;
-  if(CAMP.fmt==='cftv'){h+=`<div class="ccols"><div><h3>Chave dos vencedores</h3>${M.filter(m=>m.id[0]==='w').map(m=>cLine(m)).join('')}</div><div><h3>Chave dos perdedores</h3>${M.filter(m=>m.id[0]==='l').map(m=>cLine(m)).join('')}</div></div><h3>Grande final · 2 sets (3º até 15)</h3>${cLine(cM('f'),1)}`}
+  if(CAMP.fmt==='cftv'){const g=ids=>ids.map(i=>cLine(cM(i))).join('');
+    h+=`<h3>1ª rodada</h3><div class="ccols"><div>${g(['j1','j2'])}</div><div>${g(['j3','j4'])}</div></div>
+      <div class="ccols"><div><h3>Chave vencedora</h3>${g(['j5','j6'])}</div><div><h3>Chave perdedora</h3>${g(['j7','j8'])}</div></div>
+      <div class="ccols"><div><h3>Quartas</h3>${g(['j9','j10'])}</div><div><h3>Semifinal</h3>${g(['j11','j12'])}</div></div>
+      <h3>Final · 2 sets (3º até 15)</h3>${cLine(cM('f'))}`}
   else{h+='<div class="cgrp">'+['A','B'].map(g=>`<div><h3>Grupo ${g}</h3><table><tr><th>#</th><th>Dupla</th><th>J</th><th>V</th><th>Saldo</th></tr>${cTable(g).map((r,i)=>`<tr class="${i<2?'q':''} ${r.d===CAMP.me?'me':''}"><td>${i+1}</td><td>${dN(r.d)}</td><td>${r.j}</td><td>${r.v}</td><td>${r.pf-r.pa}</td></tr>`).join('')}</table></div>`).join('')+'</div>';
     h+=`<div class="ccols"><div><h3>Grupo A</h3>${M.filter(m=>m.id[0]==='A').map(m=>cLine(m)).join('')}</div><div><h3>Grupo B</h3>${M.filter(m=>m.id[0]==='B').map(m=>cLine(m)).join('')}</div></div><h3>Semifinais e final</h3><div class="ccols"><div>${cLine(cM('s1'),1)}${cLine(cM('s2'),1)}</div><div>${cLine(cM('f'),1)}</div></div>`}
   B.innerHTML=h;const nx=cNext();
