@@ -323,7 +323,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>Toque (sem arrastar)</td><td><b>Movimento livre</b>: a mira decide se a bola vai para o seu lado (levantada/passe) ou para o adversário.</td></tr>
         <tr><td>Segurar</td><td>Enche a <b>barra de força</b>. Vermelho = força demais, a bola pode sair.</td></tr>
         <tr><td>Direcional segurando</td><td>Move a <b>mira</b>: <b style="color:#6dff7a">verde</b> no seu campo, <b style="color:#ff8a3d">laranja</b> no adversário. O atleta para enquanto você mira.</td></tr>
-        <tr><td>Pular + botão</td><td>Dois jeitos: segurar o Pular e apertar o botão, <b>ou em sequência</b>: toca no Pular e logo depois (até meio segundo) aperta Pé, Peito ou Cabeça. Na rede, com o adversário atacando, o Pular sozinho já bloqueia na hora.</td></tr>
+        <tr><td>Pular + botão</td><td>Dois jeitos: segurar o Pular e apertar o botão, <b>ou em sequência</b>: toca no Pular e logo depois (até meio segundo) aperta Pé, Peito ou Cabeça. Na rede, com o adversário atacando, o Pular sozinho já bloqueia na hora. <b>Arrastando o Pular</b>, ele também mira: dá para segurar o Pular com um dedo, arrastar para escolher onde a bola vai e apertar o outro botão com o outro dedo.</td></tr>
         <tr><td>Pular sozinho</td><td>Pulinho · na rede, com a bola do outro lado, é <b>bloqueio de cabeça</b>.</td></tr>
         <tr><td>C · II</td><td>Troca a câmera · pausa.</td></tr>
       </table>
@@ -867,7 +867,7 @@ function stepBall(dt){
         const ctl=clamp((toT===0?1:.75)*(shk?1.1:1)*(1-edge*.75)*(1-hard*.5),.05,1);
         let bx=1.3+hard*5.6+edge*1.6+rnd(-.7,.7),bz=zc+ball.v.z*.3+off*(1.6+2.6*hard)+rnd(-.5,.5);
         if(b.blockMv==='crav')bx=1.1+rnd(0,.9);if(b.blockMv==='diag')bz=-Math.sign(zc||1)*3.2;
-        if(toT===0){const j=joy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y,mg=Math.hypot(j.x,j.y);
+        if(toT===0){const j=aimJoy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y,mg=Math.hypot(j.x,j.y);
           const ux=mg<.2?bx:clamp(2.8+fw*3,1,7),uz=mg<.2?bestAim(teams[1]):clamp(lt*3.9,-3.9,3.9),k=mg<.2?ctl*.5:ctl;bx+=(ux-bx)*k;bz+=(uz-bz)*k}
         else{const k=ctl*.55;bz+=(bestAim(teams[0])-bz)*k;bx+=(rnd(1.5,5)-bx)*k}
         const e=.25+(1-ctl)*1.1;ball.p.x=so*.25;ball.spin=0;
@@ -1456,7 +1456,7 @@ function joy(){let x=input.jx+input.gx,y=input.jy+input.gy;const k=input.keys;
 // mira do ataque: enquanto o Chute está carregando no ataque, o direcional move a mira na quadra adversária
 const ATK={on:false,x:5.5,z:0};
 const isAimAct=()=>{const a=actFor('chute',mode());return a==='ataque'};
-function aimJoy(c){let x=input.jx+input.gx,y=input.jy+input.gy;const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
+function aimJoy(c){let x=input.jx+input.gx+(input.pdx||0),y=input.jy+input.gy+(input.pdy||0);const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
 /* ---------- comandos por parte do corpo: Pé, Peito e Cabeça (+ Pular) ----------
    setas fixas: ▶ atacar forte/fundo · ▲ levantar/receber alto · ◀ curto/pingo · ▼ jogada especial · toque = livre (a mira decide o lado) */
 const BTN_N={chute:'Pé',lanc:'Peito',passe:'Cabeça'};
@@ -1533,9 +1533,9 @@ function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='ov
 function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{b.setPointerCapture(e.pointerId)}catch(_){}
-    if(name==='pular'){b.classList.add('on');jumpDown();return}startCharge(name,{sx:e.clientX,sy:e.clientY,pid:e.pointerId})});
-  b.addEventListener('pointermove',e=>{if(charging&&charging.el===b&&charging.pid===e.pointerId){charging.dx=e.clientX-charging.sx;charging.dy=e.clientY-charging.sy;b.dataset.dir=variantOf(charging)}});
-  const up=e=>{if(name==='pular'){b.classList.remove('on');jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
+    if(name==='pular'){b.classList.add('on');input.pid=e.pointerId;input.psx=e.clientX;input.psy=e.clientY;input.pdx=input.pdy=0;jumpDown();return}startCharge(name,{sx:e.clientX,sy:e.clientY,pid:e.pointerId})});
+  b.addEventListener('pointermove',e=>{if(name==='pular'&&input.pid===e.pointerId){input.pdx=clamp((e.clientX-input.psx)/55,-1,1);input.pdy=clamp(-(e.clientY-input.psy)/55,-1,1);const lb=b.querySelector('.lb');if(lb)lb.style.transform=`translate(${input.pdx*14}px,${-input.pdy*14}px)`;return}if(charging&&charging.el===b&&charging.pid===e.pointerId){charging.dx=e.clientX-charging.sx;charging.dy=e.clientY-charging.sy;b.dataset.dir=variantOf(charging)}});
+  const up=e=>{if(name==='pular'){b.classList.remove('on');input.pid=null;input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
