@@ -800,6 +800,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   if(serve){touches=[0,0];touches[T]=3;state='rally';p.ret=true;REP.buf=[];REP.hl=false;REP.auto=false}
   else{touches[T]=lastTeam===T?touches[T]+1:1;touches[1-T]=0}
   if(TR)trEv({t:'hit',team:T,act,variant,combo,part,jk:p.jumpKind,serve,mv:mvDone?mv.n:null});
+  if(T===0){input.pkeep=false;input.plt=-1e9}
   lastTeam=T;lastP=p;ball.live=true;p.cool=.35;p.planShark=false;
   if(p===ctrl)queued=null;
   const ak=serve?'saque':ANIM[part];if(ak)p.anim={type:ak,t:0,dur:ak==='shark'?.42:.32};
@@ -825,6 +826,7 @@ function fault(w,why){point(w,why)}
 const CELEB={titio:'titio_cel'},LONGC=new Set(['grito','joelho','titio_cel']);
 function point(w,why){
   if(state!=='rally')return;
+  input.pkeep=false;input.plt=-1e9;
   if(TR){state='point';stateT=0;ball.live=false;ball.v.multiplyScalar(.35);ball.v.y=Math.abs(ball.v.y)*.3+1.2;queued=null;trEv({t:'pt',w,why});return}
   state='point';stateT=0;ball.live=false;ball.v.multiplyScalar(.35);ball.v.y=Math.abs(ball.v.y)*.3+1.2;
   score[w]++;pointWinner=w;updScore();queued=null;
@@ -1456,7 +1458,7 @@ function joy(){let x=input.jx+input.gx,y=input.jy+input.gy;const k=input.keys;
 // mira do ataque: enquanto o Chute está carregando no ataque, o direcional move a mira na quadra adversária
 const ATK={on:false,x:5.5,z:0};
 const isAimAct=()=>{const a=actFor('chute',mode());return a==='ataque'};
-function aimJoy(c){let px=input.pdx||0,py=input.pdy||0;if(!px&&!py&&performance.now()-(input.plt||-1e9)<1500){px=input.plx;py=input.ply}let x=input.jx+input.gx+px,y=input.jy+input.gy+py;const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
+function aimJoy(c){let px=input.pdx||0,py=input.pdy||0;if(!px&&!py&&(input.pkeep||performance.now()-(input.plt||-1e9)<1500)){px=input.plx;py=input.ply}let x=input.jx+input.gx+px,y=input.jy+input.gy+py;const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
 /* ---------- comandos por parte do corpo: Pé, Peito e Cabeça (+ Pular) ----------
    setas fixas: ▶ atacar forte/fundo · ▲ levantar/receber alto · ◀ curto/pingo · ▼ jogada especial · toque = livre (a mira decide o lado) */
 const BTN_N={chute:'Pé',lanc:'Peito',passe:'Cabeça'};
@@ -1530,12 +1532,12 @@ function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='ov
   if(btn==='chute'&&blockSpot()){const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
     if(charging.jmp||(b.jumping&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.5)||performance.now()-(input.jumpAt||-1e9)<650){blockNow(true);return}}
   if(state==='rally'&&(mode()==='ataque'||mode()==='defesa')){charging.aim=true;charging.aimType='mv';const m=moveOf(charging),b=m?mvBase(m):{x:5,z:0};ATK.x=b.x;ATK.z=b.z;ATK.bz=b.z}}
-function release(){const c=charging;charging=null;if(!c)return;setTimeout(()=>{input.plt=-1e9},50);c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
+function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{b.setPointerCapture(e.pointerId)}catch(_){}
     if(name==='pular'){b.classList.add('on');input.pid=e.pointerId;input.psx=e.clientX;input.psy=e.clientY;input.pdx=input.pdy=0;jumpDown();return}startCharge(name,{sx:e.clientX,sy:e.clientY,pid:e.pointerId})});
   b.addEventListener('pointermove',e=>{if(name==='pular'&&input.pid===e.pointerId){input.pdx=clamp((e.clientX-input.psx)/55,-1,1);input.pdy=clamp(-(e.clientY-input.psy)/55,-1,1);const lb=b.querySelector('.lb');if(lb)lb.style.transform=`translate(${input.pdx*14}px,${-input.pdy*14}px)`;return}if(charging&&charging.el===b&&charging.pid===e.pointerId){charging.dx=e.clientX-charging.sx;charging.dy=e.clientY-charging.sy;b.dataset.dir=variantOf(charging)}});
-  const up=e=>{if(name==='pular'){b.classList.remove('on');input.pid=null;if(Math.hypot(input.pdx||0,input.pdy||0)>.2){input.plx=input.pdx;input.ply=input.pdy;input.plt=performance.now()}input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
+  const up=e=>{if(name==='pular'){b.classList.remove('on');input.pid=null;if(Math.hypot(input.pdx||0,input.pdy||0)>.2){input.plx=input.pdx;input.ply=input.pdy;input.plt=performance.now();input.pkeep=state==='rally'}input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
@@ -1647,6 +1649,7 @@ function updHud(dt){
     const m=pred.lx<0?ALVO.own:ALVO.opp;if(alvo.material.map!==m){alvo.material.map=m;alvo.material.needsUpdate=true}alvo.material.opacity=.95;alvoFix=null}
   else if(!REP.on&&state==='point'&&alvoFix){alvo.visible=true;alvo.position.set(alvoFix.x,.03,alvoFix.z);alvo.scale.set(1,1,1);alvo.material.opacity=.55+.4*Math.abs(Math.sin(now*5))}
   else alvo.visible=false;
+  aimRing.material.opacity=.95;SRV.line.material.opacity=.95;
   if(state==='serve'&&!paused&&mode()==='saque'&&!ball.live){
     const j=joy(),B=camBasis();SRV.x=clamp(SRV.x+(B.rx*j.x+B.fx*j.y)*dt*5,.9,8.8);SRV.z=clamp(SRV.z+(B.rz*j.x+B.fz*j.y)*dt*5,-4.3,4.3);
     const ch=charging&&charging.btn==='chute'?charging:null,pw=ch?.22+.78*Math.min(1,(performance.now()-ch.t0)/900):.5,sh=serveShape(ch);
@@ -1666,6 +1669,12 @@ function updHud(dt){
       else SRV.line.visible=false}}
   else if(state==='rally'&&!paused&&blockSpot()&&(input.pid!=null||performance.now()-(input.plt||-1e9)<1500)){const j=aimJoy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y;
     if(Math.hypot(j.x,j.y)>.2){aimRing.visible=true;aimRing.position.set(clamp(2.8+fw*3,1,7),.03,clamp(lt*3.9,-3.9,3.9));aimRing.material.color.setHex(0xff8a3d)}else aimRing.visible=false;SRV.line.visible=false}
+  else if(state==='rally'&&!paused&&ball.live&&!REP.on&&recv===0&&ctrl&&next[0]===ctrl&&!queued&&!(lastTeam===0&&touches[0]>=3)){
+    // prévia: onde a bola vai se você tocar agora (toque livre). Arrastar o Pular move a prévia; ela vale para a jogada que você apertar
+    const m=moveFor('chute','tap',false,mode());if(m){const b=mvBase(m),j=aimJoy(),pj={x:j.x-(input.jx+input.gx),y:j.y-(input.jy+input.gy)},B=camBasis(),fw=B.rx*pj.x+B.fx*pj.y,lt=B.rz*pj.x+B.fz*pj.y,mg=Math.hypot(pj.x,pj.y);
+      const gx=mg<.15?b.x:clamp(b.x+fw*3.4,b.lo,b.hi),gz=mg<.15?b.z:clamp(lt*4.1,-4.1,4.1),own=gx<0,col=own?0x6dff7a:0xff8a3d;
+      aimRing.visible=true;aimRing.position.set(gx,.03,gz);aimRing.material.color.setHex(col);aimRing.material.opacity=.8;
+      if(pred){const f=new THREE.Vector3(pred.x,1.2,pred.z),t=new THREE.Vector3(gx,own?1:BR,gz);if(own)drawSet(f,t,4.6,col);else drawAttack('tap',.5,f,t,col);SRV.line.material.opacity=.6}}}
   else{aimRing.visible=false;if(!(state==='serve'&&ball.live===false&&mode()==='saque'))SRV.line.visible=false}
   for(const [k,el] of [['passe',$('bP')],['lanc',$('bL')],['chute',$('bC')]])el.classList.toggle('ready',!!queued&&(queued.btn||btnOf(queued.act))===k);
 }
