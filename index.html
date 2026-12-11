@@ -77,14 +77,14 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .btn i{position:absolute;font-style:normal;font-size:10px;opacity:.6}
 .btn .u{top:6px}.btn .d{bottom:6px}.btn .l{left:8px}.btn .r{right:8px}
 .btn[data-dir=up] .u,.btn[data-dir=down] .d,.btn[data-dir=back] .l,.btn[data-dir=fwd] .r{color:var(--y);opacity:1;font-size:15px}
-#bL{left:34px;top:26px}#bC{right:0;top:0}#bP{left:0;bottom:0}#bA{right:4px;bottom:6px;width:116px;height:116px}
+#bL{left:76px;top:44px}#bC{left:0;bottom:0}#bP{right:0;top:0}#bA{right:4px;bottom:6px;width:116px;height:116px}
 #mode{position:absolute;right:0;top:-36px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:17px;letter-spacing:.06em}
 #mode b{background:var(--y);color:var(--navy);padding:2px 10px;border-radius:6px}
 #mode b.def{background:#3fa9ff;color:#04203a}
 #mode span{white-space:nowrap;font-weight:600;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 #pauseBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:44px;border-radius:10px;border:0;background:rgba(10,29,51,.6);color:#fff;font-weight:800;font-size:18px;pointer-events:auto}
 @media (max-height:440px){
- .btn{width:84px;height:84px;font-size:17px}#bA{width:94px;height:94px}#pad{width:236px;height:206px}#bL{left:24px;top:20px}
+ .btn{width:84px;height:84px;font-size:17px}#bA{width:94px;height:94px}#pad{width:236px;height:206px}#bL{left:61px;top:35px}
  #joy{width:120px;height:120px}#knob{width:60px;height:60px;margin:-30px}
  #sb{font-size:16px}#sb .pts{font-size:20px}#sub{top:calc(40px + env(safe-area-inset-top));font-size:13px}#call{top:calc(64px + env(safe-area-inset-top));font-size:19px}#mode{font-size:15px;top:-30px}
 }
@@ -409,12 +409,12 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 .btn.on{background:rgba(110,200,110,.55)}
 .btn.ready{border-color:#ffd23f;box-shadow:0 0 0 3px rgba(255,210,63,.45)}
 .btn i{font-size:8px}
-#bL{left:18px;top:8px}#bC{right:0;top:0}#bP{left:0;bottom:0}#bA{right:4px;bottom:4px;width:80px;height:80px}
+#bL{left:52px;top:30px}#bC{left:0;bottom:0}#bP{right:0;top:0}#bA{right:4px;bottom:4px;width:80px;height:80px}
 .topb{position:absolute;top:calc(8px + env(safe-area-inset-top));width:40px;height:36px;border-radius:9px;border:0;background:rgba(10,29,51,.5);color:#fff;font-weight:800;font-size:15px;pointer-events:auto}
 #pauseBtn{width:40px;height:36px;font-size:15px;background:rgba(10,29,51,.5)}
 #camBtn{right:calc(58px + env(safe-area-inset-right))}
 #repBtn{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));min-height:36px;padding:0 16px;border:0;border-radius:18px;background:#ffd23f;color:#0a1d33;font-weight:800;font-size:15px;pointer-events:auto}
-@media (max-height:440px){.btn{width:64px;height:64px;font-size:13px}#bA{width:70px;height:70px}#pad{width:184px;height:156px}#bL{left:16px;top:6px}#joy{width:104px;height:104px}#knob{width:48px;height:48px;margin:-24px}#sb{font-size:13px}#sb .pts{font-size:16px}#call{font-size:14px}}
+@media (max-height:440px){.btn{width:64px;height:64px;font-size:13px}#bA{width:70px;height:70px}#pad{width:184px;height:156px}#bL{left:46px;top:27px}#joy{width:104px;height:104px}#knob{width:48px;height:48px;margin:-24px}#sb{font-size:13px}#sb .pts{font-size:16px}#call{font-size:14px}}
 </style>
 <div id="rotate"><div><div class="ph"></div>Gire o celular para jogar deitado</div></div>
 <div id="err"><div>Não foi possível iniciar o 3D neste aparelho.<br>Tente abrir em outro navegador.</div></div>
@@ -1573,7 +1573,7 @@ function fire(btn,variant,power,c){
   if(act==='saque'){const sh=serveShape(c);if(sh.strong)power=Math.max(power,.8);if(sh.short)power=Math.min(power,.45);SRVP={x:sh.short?Math.min(SRV.x,2.6):SRV.x,z:SRV.z,curve:sh.curve,loft:sh.loft};if(state==='serve'&&serving===0&&!(cfg.team==='cpu'&&serverIdx[0]===1))doHit(teams[0][serverIdx[0]],'saque',variant,power,aimZ);return}
   const J=!!(c&&c.jmp),m=moveFor(btn,variant,J,md);if(!m)return;
   if(m.k==='block'){blockNow(m.shark,m.bv);return}
-  if(m.k==='save'){if(ctrl&&ball.live&&!ctrl.jumping){startDive(ctrl);call(m.n)}return}
+  if(m.k==='save'){if(md==='ataque'){if(ctrl&&ball.live&&!ctrl.jumping){startDive(ctrl);call(m.n)}}else DEFW=tryDefend(0)?-9:now;return}
   const own=m.k==='set'||m.k==='rec'||(m.k==='free'&&(c&&c.aim?ATK.x<0:mvBase(m).own));
   queued={act:own?(md==='ataque'?'levantada':'recepcao'):'ataque',btn,variant,power,aimZ:0,exp:now+2.2,t:now,combo:null,head:m.jk==='head'||m.jk==='chest',wantH:m.jk==='shark'?null:mvH(m),mv:m,tgt:c&&c.aim?{x:ATK.x,z:ATK.z}:null};
 }
