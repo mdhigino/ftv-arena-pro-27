@@ -322,7 +322,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>Toque (sem arrastar)</td><td><b>Movimento livre</b>: a mira decide se a bola vai para o seu lado (levantada/passe) ou para o adversário.</td></tr>
         <tr><td>Segurar</td><td>Enche a <b>barra de força</b>. Vermelho = força demais, a bola pode sair.</td></tr>
         <tr><td>Direcional segurando</td><td>Move a <b>mira</b>: <b style="color:#6dff7a">verde</b> no seu campo, <b style="color:#ff8a3d">laranja</b> no adversário. O atleta para enquanto você mira.</td></tr>
-        <tr><td>Pular + botão</td><td>Segure o Pular e aperte Pé, Peito ou Cabeça (ou os dois juntos). Os nomes dos botões mudam para "Pulo + …".</td></tr>
+        <tr><td>Pular + botão</td><td>Dois jeitos: segurar o Pular e apertar o botão, <b>ou em sequência</b>: toca no Pular e logo depois (até meio segundo) aperta Pé, Peito ou Cabeça. Na rede, com o adversário atacando, o Pular sozinho já bloqueia na hora.</td></tr>
         <tr><td>Pular sozinho</td><td>Pulinho · na rede, com a bola do outro lado, é <b>bloqueio de cabeça</b>.</td></tr>
         <tr><td>C · II</td><td>Troca a câmera · pausa.</td></tr>
       </table>
@@ -1504,8 +1504,11 @@ const btnEl={passe:$('bP'),lanc:$('bL'),chute:$('bC'),acel:$('bA')};
 // botão Pular: sozinho pula (perto da rede na defesa = bloqueio); junto com outro botão vira combinação
 function jumpDown(){ensureAudio();input.jumpHeld=true;input.jumpAt=performance.now();input.jumpUsed=false;input.solo=false;
   if(charging){charging.jmp=true;input.jumpUsed=true;return}
-  if(actFor('chute',mode())==='ataque')return;
+  if(!blockSpot())return;
   setTimeout(()=>{if(input.jumpHeld&&!input.jumpUsed&&!input.solo)soloJump()},130)}
+// Pular sozinho só sai na hora quando é bloqueio (adversário com a bola e você perto da rede);
+// nos outros casos ele espera um instante: se Pé, Peito ou Cabeça vier logo depois, vira combinação (Pular e depois o botão, em sequência)
+function blockSpot(){if(mode()!=='defesa'||recv!==1||state!=='rally')return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
 // bloqueio na hora do toque (não espera soltar o botão); se o pulo de cabeça acabou de sair, vira bloqueio de shark
 function blockNow(shark,bv){const c=charging;if(c){charging=null;c.el.classList.remove('on');delete c.el.dataset.dir}if(!ctrl||state!=='rally')return;
   // quem bloqueia é o jogador da dupla mais perto da rede; se estiver até 3,5 m, ele dá o passo até a rede no pulo
@@ -1517,9 +1520,9 @@ function blockNow(shark,bv){const c=charging;if(c){charging=null;c.el.classList.
   b.blockMv=bv||null;b.blockGlide={x:-.75,z:clamp(zc,-4,4)};jump(b,3.9,shark?'blockShark':'blockHead')}
 function jumpUp(){input.jumpHeld=false;if(input.jumpUsed||input.solo)return;
   // no ataque, um toque rápido em Pular espera um instante: se o Chute vier logo depois, vira shark em vez de pulinho
-  if(actFor('chute',mode())==='ataque'){clearTimeout(input.hopT);input.hopT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},320)}else soloJump()}
+  if(!blockSpot()){clearTimeout(input.hopT);input.hopT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},450)}else soloJump()}
 function soloJump(){input.solo=true;if(state!=='rally'||!ctrl||paused)return;if(mode()==='defesa'&&recv===1)blockNow(false);else jump(ctrl,3.4,'hop')}
-function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(input.jumpHeld||performance.now()-(input.jumpAt||-1e9)<450){charging.jmp=true;input.jumpUsed=true;clearTimeout(input.hopT)}
+function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(input.jumpHeld||(!input.solo&&performance.now()-(input.jumpAt||-1e9)<650)){charging.jmp=true;input.jumpUsed=true;clearTimeout(input.hopT)}
   if(state==='rally'&&(mode()==='ataque'||mode()==='defesa')){charging.aim=true;charging.aimType='mv';const m=moveOf(charging),b=m?mvBase(m):{x:5,z:0};ATK.x=b.x;ATK.z=b.z;ATK.bz=b.z}}
 function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
