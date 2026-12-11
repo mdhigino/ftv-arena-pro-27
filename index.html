@@ -616,6 +616,13 @@ const SPL={pts:null,v:[],t:0};{const g=new THREE.BufferGeometry();g.setAttribute
 function splash(x,z){const a=SPL.pts.geometry.attributes.position.array;SPL.v=[];for(let i=0;i<60;i++){a[i*3]=x;a[i*3+1]=.05;a[i*3+2]=z;const an=Math.random()*6.28,sp=rnd(.6,2.2);SPL.v.push([Math.cos(an)*sp,rnd(1.2,3),Math.sin(an)*sp])}SPL.t=.8;SPL.pts.material.opacity=.9;SPL.pts.geometry.attributes.position.needsUpdate=true}
 function updSplash(dt){if(SPL.t<=0)return;SPL.t-=dt;const a=SPL.pts.geometry.attributes.position.array;for(let i=0;i<SPL.v.length;i++){const v=SPL.v[i];v[1]-=9*dt;a[i*3]+=v[0]*dt;a[i*3+1]=Math.max(.02,a[i*3+1]+v[1]*dt);a[i*3+2]+=v[2]*dt}SPL.pts.material.opacity=Math.max(0,SPL.t/.8*.9);SPL.pts.geometry.attributes.position.needsUpdate=true}
 const ballDot=mesh(new THREE.CircleGeometry(.2,20),new THREE.MeshBasicMaterial({color:0x2a1d0c,transparent:true,opacity:.45,depthWrite:false}),0,.02,0);ballDot.rotation.x=-Math.PI/2;
+// marcação de onde a bola vai cair: alvo na areia (vermelho no seu lado, azul-marinho no adversário), fecha conforme a bola desce
+function alvoTex(c){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
+  for(const [r,col,w] of [[60,c,10],[44,'#ffffff',7],[31,c,9],[13,c,0]]){x.beginPath();x.arc(64,64,r,0,7);if(w){x.lineWidth=w;x.strokeStyle=col;x.stroke()}else{x.fillStyle=col;x.fill()}}
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t}
+const ALVO={own:alvoTex('#e5392f'),opp:alvoTex('#1d3557')};
+const alvo=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15),new THREE.MeshBasicMaterial({map:ALVO.own,transparent:true,depthWrite:false,opacity:.95}));alvo.rotation.x=-Math.PI/2;alvo.position.y=.03;alvo.visible=false;scene.add(alvo);
+let alvoFix=null;
 const tgtRing=ring(.34,.5,0x3fe0ff,.9),aimRing=ring(.45,.62,0xffd23f,.95),selRing=ring(.44,.54,0xffd23f,.9);
 
 /* ---------- estado ---------- */
@@ -853,7 +860,7 @@ function stepBall(dt){
   if(ball.p.y<=BR){ball.p.y=BR;land()}
 }
 function land(){
-  addMark('bm',ball.p.x,ball.p.z,0,1,1);splash(ball.p.x,ball.p.z);
+  alvoFix={x:ball.p.x,z:ball.p.z};addMark('bm',ball.p.x,ball.p.z,0,1,1);splash(ball.p.x,ball.p.z);
   const x=ball.p.x,z=ball.p.z,inside=Math.abs(x)<=HX+.07&&Math.abs(z)<=HZ+.07;
   if(inside){const sd=x<0?0:1;point(1-sd,sd===1?'A bola caiu na quadra da CPU':'A bola caiu do seu lado')}
   else{const w=lastTeam<0?0:1-lastTeam;point(w,lastTeam===0?'Sua bola saiu':'A bola da CPU saiu')}
@@ -1580,7 +1587,11 @@ function updHud(dt){
     selRing.visible=true;selRing.position.set(ctrl.x,.025,ctrl.z)}
   else{tag.style.display='none';selRing.visible=false}
   {const bi=$('ballInd');if(state==='rally'&&ball.live){v3.copy(ball.p).project(cam);if(v3.y>.88&&v3.z<1){bi.style.display='block';bi.style.left=clamp((v3.x+1)/2*innerWidth,30,innerWidth-30)+'px';$('ballIndH').textContent=ball.p.y.toFixed(1)+' m'}else bi.style.display='none'}else bi.style.display='none'}
-  if(!REP.on&&state==='rally'&&pred&&ball.live){tgtRing.visible=true;tgtRing.position.set(pred.lx,.03,pred.lz);const s=1+.12*Math.sin(now*9);tgtRing.scale.set(s,s,s);tgtRing.material.color.setHex(pred.lx<0?(queued?0x6dff7a:0xffd23f):0x9fe0ff)}else tgtRing.visible=false;
+  tgtRing.visible=false;
+  if(!REP.on&&state==='rally'&&pred&&ball.live){const tl=solveT(ball.p.y,ball.v.y,BR),k=1+clamp(tl>0?tl:0,0,1.6)*.45;alvo.visible=true;alvo.position.set(pred.lx,.03,pred.lz);alvo.scale.set(k,k,k);
+    const m=pred.lx<0?ALVO.own:ALVO.opp;if(alvo.material.map!==m){alvo.material.map=m;alvo.material.needsUpdate=true}alvo.material.opacity=.95;alvoFix=null}
+  else if(!REP.on&&state==='point'&&alvoFix){alvo.visible=true;alvo.position.set(alvoFix.x,.03,alvoFix.z);alvo.scale.set(1,1,1);alvo.material.opacity=.55+.4*Math.abs(Math.sin(now*5))}
+  else alvo.visible=false;
   if(state==='serve'&&!paused&&mode()==='saque'&&!ball.live){
     const j=joy(),B=camBasis();SRV.x=clamp(SRV.x+(B.rx*j.x+B.fx*j.y)*dt*5,.9,8.8);SRV.z=clamp(SRV.z+(B.rz*j.x+B.fz*j.y)*dt*5,-4.3,4.3);
     const ch=charging&&charging.btn==='chute'?charging:null,pw=ch?.22+.78*Math.min(1,(performance.now()-ch.t0)/900):.5,sh=serveShape(ch);
