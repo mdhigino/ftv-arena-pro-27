@@ -1456,7 +1456,7 @@ function joy(){let x=input.jx+input.gx,y=input.jy+input.gy;const k=input.keys;
 // mira do ataque: enquanto o Chute está carregando no ataque, o direcional move a mira na quadra adversária
 const ATK={on:false,x:5.5,z:0};
 const isAimAct=()=>{const a=actFor('chute',mode());return a==='ataque'};
-function aimJoy(c){let x=input.jx+input.gx+(input.pdx||0),y=input.jy+input.gy+(input.pdy||0);const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
+function aimJoy(c){let px=input.pdx||0,py=input.pdy||0;if(!px&&!py&&performance.now()-(input.plt||-1e9)<1500){px=input.plx;py=input.ply}let x=input.jx+input.gx+px,y=input.jy+input.gy+py;const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
 /* ---------- comandos por parte do corpo: Pé, Peito e Cabeça (+ Pular) ----------
    setas fixas: ▶ atacar forte/fundo · ▲ levantar/receber alto · ◀ curto/pingo · ▼ jogada especial · toque = livre (a mira decide o lado) */
 const BTN_N={chute:'Pé',lanc:'Peito',passe:'Cabeça'};
@@ -1530,12 +1530,12 @@ function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='ov
   if(btn==='chute'&&blockSpot()){const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
     if(charging.jmp||(b.jumping&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.5)||performance.now()-(input.jumpAt||-1e9)<650){blockNow(true);return}}
   if(state==='rally'&&(mode()==='ataque'||mode()==='defesa')){charging.aim=true;charging.aimType='mv';const m=moveOf(charging),b=m?mvBase(m):{x:5,z:0};ATK.x=b.x;ATK.z=b.z;ATK.bz=b.z}}
-function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
+function release(){const c=charging;charging=null;if(!c)return;setTimeout(()=>{input.plt=-1e9},50);c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{b.setPointerCapture(e.pointerId)}catch(_){}
     if(name==='pular'){b.classList.add('on');input.pid=e.pointerId;input.psx=e.clientX;input.psy=e.clientY;input.pdx=input.pdy=0;jumpDown();return}startCharge(name,{sx:e.clientX,sy:e.clientY,pid:e.pointerId})});
   b.addEventListener('pointermove',e=>{if(name==='pular'&&input.pid===e.pointerId){input.pdx=clamp((e.clientX-input.psx)/55,-1,1);input.pdy=clamp(-(e.clientY-input.psy)/55,-1,1);const lb=b.querySelector('.lb');if(lb)lb.style.transform=`translate(${input.pdx*14}px,${-input.pdy*14}px)`;return}if(charging&&charging.el===b&&charging.pid===e.pointerId){charging.dx=e.clientX-charging.sx;charging.dy=e.clientY-charging.sy;b.dataset.dir=variantOf(charging)}});
-  const up=e=>{if(name==='pular'){b.classList.remove('on');input.pid=null;input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
+  const up=e=>{if(name==='pular'){b.classList.remove('on');input.pid=null;if(Math.hypot(input.pdx||0,input.pdy||0)>.2){input.plx=input.pdx;input.ply=input.pdy;input.plt=performance.now()}input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
@@ -1664,6 +1664,8 @@ function updHud(dt){
         if(ownT){const ap=(m.ap||(m.k==='rec'?4.8:m.k==='set'?(m.part==='cabeça'?5.4:4.9):4.6))*(.85+.35*pw);drawSet(new THREE.Vector3(pred.x,hh,pred.z),new THREE.Vector3(tg.x,1,tg.z),ap,col)}
         else{const sh=m.sh||'mid',v=sh==='lob'?'up':sh==='pingo'?'back':sh==='down'?'down':sh==='fwd'||sh==='ganso'?'fwd':'tap';drawAttack(v,pw,new THREE.Vector3(pred.x,hh,pred.z),new THREE.Vector3(tg.x,BR,tg.z),col)}}
       else SRV.line.visible=false}}
+  else if(state==='rally'&&!paused&&blockSpot()&&(input.pid!=null||performance.now()-(input.plt||-1e9)<1500)){const j=aimJoy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y;
+    if(Math.hypot(j.x,j.y)>.2){aimRing.visible=true;aimRing.position.set(clamp(2.8+fw*3,1,7),.03,clamp(lt*3.9,-3.9,3.9));aimRing.material.color.setHex(0xff8a3d)}else aimRing.visible=false;SRV.line.visible=false}
   else{aimRing.visible=false;if(!(state==='serve'&&ball.live===false&&mode()==='saque'))SRV.line.visible=false}
   for(const [k,el] of [['passe',$('bP')],['lanc',$('bL')],['chute',$('bC')]])el.classList.toggle('ready',!!queued&&(queued.btn||btnOf(queued.act))===k);
 }
