@@ -234,7 +234,6 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
       <div class="opt"><span>Dificuldade</span><div class="chips" data-k="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div>
       <div class="opt"><span>Set</span><div class="chips" data-k="pts"><button data-v="12">12 pontos</button><button data-v="18">18 pontos</button></div></div>
       <div class="opt"><span>Bola</span><div class="chips" data-k="ball"><button data-v="branca">Branca e preta</button><button data-v="verde">Verde e preta</button></div></div>
-      <div class="opt"><span>Botão Pular</span><div class="chips" data-k="pulo"><button data-v="D">À direita, com os outros</button><button data-v="E">À esquerda, em cima do direcional</button></div></div>
       <div class="opt"><span>Comandos</span><div class="chips" data-k="cmd"><button data-v="assist">Assistido (o atleta adapta a parte do corpo)</button><button data-v="manual">Manual (vale o que você apertou)</button></div></div>
       <div class="opt"><span>Ajuda de posicionamento</span><div class="chips" data-k="assist"><button data-v="1">Ligada</button><button data-v="0">Desligada</button></div></div>
     </div>
@@ -1447,7 +1446,7 @@ $('trSkip').addEventListener('click',()=>{if(!TR||TR.mode!=='tut')return;if(paus
 
 /* ---------- entrada ---------- */
 const input={jx:0,jy:0,gx:0,gy:0,sprint:false,gsprint:false,keys:new Set(),joyId:null};
-const joyEl=$('joy'),knob=$('knob'),zone=$('joyzone');document.body.classList.toggle('pularE',cfg.pulo==='E');
+const joyEl=$('joy'),knob=$('knob'),zone=$('joyzone');document.body.classList.remove('pularE');delete cfg.pulo;
 function moveJoy(e){const r=joyEl.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}input.jx=dx/R;input.jy=-dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
 zone.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();input.joyId=e.pointerId;try{zone.setPointerCapture(e.pointerId)}catch(_){}moveJoy(e)});
 zone.addEventListener('pointermove',e=>{if(e.pointerId===input.joyId)moveJoy(e)});
