@@ -233,6 +233,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
       <div class="opt"><span>Dificuldade</span><div class="chips" data-k="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div>
       <div class="opt"><span>Set</span><div class="chips" data-k="pts"><button data-v="12">12 pontos</button><button data-v="18">18 pontos</button></div></div>
       <div class="opt"><span>Bola</span><div class="chips" data-k="ball"><button data-v="branca">Branca e preta</button><button data-v="verde">Verde e preta</button></div></div>
+      <div class="opt"><span>Botão Pular</span><div class="chips" data-k="pulo"><button data-v="D">À direita, com os outros</button><button data-v="E">À esquerda, em cima do direcional</button></div></div>
       <div class="opt"><span>Comandos</span><div class="chips" data-k="cmd"><button data-v="assist">Assistido (o atleta adapta a parte do corpo)</button><button data-v="manual">Manual (vale o que você apertou)</button></div></div>
       <div class="opt"><span>Ajuda de posicionamento</span><div class="chips" data-k="assist"><button data-v="1">Ligada</button><button data-v="0">Desligada</button></div></div>
     </div>
@@ -395,6 +396,8 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 /* tela limpa: controles menores e translúcidos, textos fora do meio da quadra */
 #sb{font-size:15px;border-radius:8px;box-shadow:none;opacity:.92}#sb .tm{padding:3px 10px}#sb .pts{font-size:18px;padding:3px 10px}
 #mode,#tname{display:none!important}
+body.pularE #bA{position:fixed;right:auto!important;left:calc(max(4vw,16px) + 22px + env(safe-area-inset-left));bottom:calc(max(5vh,14px) + 132px + env(safe-area-inset-bottom))!important;z-index:6;width:74px!important;height:74px!important}
+@media (max-height:440px){body.pularE #bA{bottom:calc(max(5vh,14px) + 114px + env(safe-area-inset-bottom))!important;left:calc(max(4vw,16px) + 16px + env(safe-area-inset-left));width:68px!important;height:68px!important}}
 #sub{display:flex!important;background:none!important;padding:0!important;top:calc(37px + env(safe-area-inset-top))!important;gap:6px}#sub #setinfo{display:none}
 #sub.sp #setinfo{display:inline;background:#ffd23f;color:#0a1d33;font-size:11px;font-weight:800;padding:0 8px;border-radius:8px}
 #sub .dots b{background:rgba(10,29,51,.55)!important;border:1.5px solid rgba(255,255,255,.8)}#sub .dots b.on{background:#e5392f!important;border-color:#fff}
@@ -1441,7 +1444,7 @@ $('trSkip').addEventListener('click',()=>{if(!TR||TR.mode!=='tut')return;if(paus
 
 /* ---------- entrada ---------- */
 const input={jx:0,jy:0,gx:0,gy:0,sprint:false,gsprint:false,keys:new Set(),joyId:null};
-const joyEl=$('joy'),knob=$('knob'),zone=$('joyzone');
+const joyEl=$('joy'),knob=$('knob'),zone=$('joyzone');document.body.classList.toggle('pularE',cfg.pulo==='E');
 function moveJoy(e){const r=joyEl.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}input.jx=dx/R;input.jy=-dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
 zone.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();input.joyId=e.pointerId;try{zone.setPointerCapture(e.pointerId)}catch(_){}moveJoy(e)});
 zone.addEventListener('pointermove',e=>{if(e.pointerId===input.joyId)moveJoy(e)});
@@ -1689,9 +1692,9 @@ $('cmdTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
 $('camBtn').addEventListener('pointerdown',e=>{e.preventDefault();cycleCam()});
 $('repBtn').addEventListener('pointerdown',e=>{e.preventDefault();startReplay()});
-document.querySelectorAll('.chips').forEach(ch=>{const k=ch.dataset.k;const cur=()=>String(k==='assist'?(cfg.assist?1:0):k==='ball'?(cfg.ball||'branca'):k==='cmd'?(cfg.cmd||'assist'):cfg[k]);
+document.querySelectorAll('.chips').forEach(ch=>{const k=ch.dataset.k;const cur=()=>String(k==='assist'?(cfg.assist?1:0):k==='ball'?(cfg.ball||'branca'):k==='cmd'?(cfg.cmd||'assist'):k==='pulo'?(cfg.pulo||'D'):cfg[k]);
   const paint=()=>ch.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===cur()));paint();
-  ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(k==='assist')cfg.assist=v==='1';else if(k==='pts')cfg.pts=+v;else cfg[k]=v;if(k==='ball'){ballM.material.map=ballCanvas(v);ballM.material.needsUpdate=true}paint();try{localStorage.setItem('ftv-cfg',JSON.stringify(cfg))}catch(_){}})});
+  ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(k==='assist')cfg.assist=v==='1';else if(k==='pts')cfg.pts=+v;else cfg[k]=v;if(k==='ball'){ballM.material.map=ballCanvas(v);ballM.material.needsUpdate=true}if(k==='pulo')document.body.classList.toggle('pularE',v==='E');paint();try{localStorage.setItem('ftv-cfg',JSON.stringify(cfg))}catch(_){}})});
 
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;BASEFOV=clamp(2*Math.atan(Math.tan(30*Math.PI/180)/cam.aspect)*180/Math.PI,26,64);cam.fov=BASEFOV;cam.updateProjectionMatrix()}
 let BASEFOV=36;function setFov(f){f*=1-.1*Math.sin(Math.PI*Math.min(1,fovKick));if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}}
