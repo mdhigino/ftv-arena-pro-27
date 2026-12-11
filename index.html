@@ -355,7 +355,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>Bicicleta</td><td>Pé ▼ no ataque: de costas para a rede, o pé pega a bola lá no alto.</td></tr>
         <tr><td>Finta de bloqueio</td><td>Pular + Cabeça ◀ na defesa: ameaça o bloqueio e recua para defender.</td></tr>
         <tr><td>Bloqueio cravado</td><td>Pular + Cabeça ▼: fecha para baixo, a bola volta forte perto da rede.</td></tr>
-        <tr><td>Bloqueio</td><td>Sai quando você <b>solta</b> o botão: solte na hora do ataque. O direcional escolhe onde a bola cai.</td></tr>
+        <tr><td>Bloqueio</td><td>Pular sozinho = bloqueio de cabeça na hora. <b>Pular + Pé</b> (juntos ou em sequência) = bloqueio de shark na hora de apertar o Pé. Os outros bloqueios do Pular + Cabeça saem ao soltar. O direcional escolhe onde a bola cai.</td></tr>
       </table>
     </section>
     <section data-s="pc">
@@ -1513,7 +1513,7 @@ function blockSpot(){if(mode()!=='defesa'||recv!==1||state!=='rally')return fals
 function blockNow(shark,bv){const c=charging;if(c){charging=null;c.el.classList.remove('on');delete c.el.dataset.dir}if(!ctrl||state!=='rally')return;
   // quem bloqueia é o jogador da dupla mais perto da rede; se estiver até 3,5 m, ele dá o passo até a rede no pulo
   const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
-  if(b.jumping){if(shark&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.35){b.jumpKind='blockShark';b.anim={type:'blockShark',t:0,dur:.6};b.vy+=.4}return}
+  if(b.jumping){if(shark&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.5){b.jumpKind='blockShark';b.anim={type:'blockShark',t:0,dur:.6};b.vy+=.4}return}
   if(Math.abs(b.x)>3.5){call('Longe da rede pra bloquear');return}
   let zc=ball.p.z;if(ball.v.x<-.5&&ball.p.x>0)zc+=ball.v.z*(ball.p.x/-ball.v.x);
   if(bv==='fake'){b.blockGlide={x:-3.4,z:b.z};jump(b,2.6,'hop');call('Finta de bloqueio');return}
@@ -1523,6 +1523,9 @@ function jumpUp(){input.jumpHeld=false;if(input.jumpUsed||input.solo)return;
   if(!blockSpot()){clearTimeout(input.hopT);input.hopT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},450)}else soloJump()}
 function soloJump(){input.solo=true;if(state!=='rally'||!ctrl||paused)return;if(mode()==='defesa'&&recv===1)blockNow(false);else jump(ctrl,3.4,'hop')}
 function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(input.jumpHeld||(!input.solo&&performance.now()-(input.jumpAt||-1e9)<650)){charging.jmp=true;input.jumpUsed=true;clearTimeout(input.hopT)}
+  // bloqueio de shark sai na hora de apertar o Pé (com Pular segurado, em sequência, ou logo depois de pular para o bloqueio de cabeça)
+  if(btn==='chute'&&blockSpot()){const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
+    if(charging.jmp||(b.jumping&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.5)||performance.now()-(input.jumpAt||-1e9)<650){blockNow(true);return}}
   if(state==='rally'&&(mode()==='ataque'||mode()==='defesa')){charging.aim=true;charging.aimType='mv';const m=moveOf(charging),b=m?mvBase(m):{x:5,z:0};ATK.x=b.x;ATK.z=b.z;ATK.bz=b.z}}
 function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
