@@ -356,7 +356,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>Bicicleta</td><td>Pé ▼ no ataque: de costas para a rede, o pé pega a bola lá no alto.</td></tr>
         <tr><td>Finta de bloqueio</td><td>Pular + Cabeça ◀ na defesa: ameaça o bloqueio e recua para defender.</td></tr>
         <tr><td>Bloqueio cravado</td><td>Pular + Cabeça ▼: fecha para baixo, a bola volta forte perto da rede.</td></tr>
-        <tr><td>Bloqueio</td><td>Defender ▲ = bloqueio de cabeça · Defender ◀ = bloqueio de shark. Apertando antes do ataque deles o bloqueio fica armado e o pulo sai na hora da batida. O direcional escolhe onde a bola cai.</td></tr>
+        <tr><td>Bloqueio</td><td>Defender ▲ = bloqueio de cabeça · Defender ◀ = bloqueio de shark. O pulo sai na hora em que você aperta: no tempo certo o bloqueio é firme; cedo ou atrasado, a bola pega mal ou passa. O direcional escolhe onde a bola cai.</td></tr>
       </table>
     </section>
     <section data-s="pc">
@@ -659,7 +659,6 @@ const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 
 function onTraj(){
   pred=predict();const R=pred.x<0?0:1;recv=R;
-  if(DARM){if(now>DARM||lastTeam===0||state!=='rally')DARM=0;else if(lastTeam===1&&R===0){DARM=0;setTimeout(doDive,0)}}
   if(BARM){const a=BARM;if(now>a.until||lastTeam===0||state!=='rally')BARM=null;else if(lastTeam===1&&R===0){BARM=null;blockNow(a.shark,a.bv,true)}}
   for(const pl of all){pl.pre=null;pl.planFinta=false;pl.leave=false;pl.planShark=false;pl.rr=Math.random();pl.react=now+(pl.team===1?D().read:.04)}
   const tm=teams[R];
@@ -820,8 +819,8 @@ function doHit(p,act,variant,power,aimZ,combo){
   // defesa desprevenida: quanto mais longe a bola cai do defensor, mais ele demora a reagir (pingo, paralela, lobby, cabeçada)
   if(!own&&!serve&&pred){const d0=D();for(const q of teams[1-T]){const d=Math.hypot(q.x-pred.lx,q.z-pred.lz);q.react=now+d0.read+(d>3.5?.3:d>2?.15:0)+(part==='cabeça'?.1:0)+(variant==='back'||variant==='up'?.12:0)+(mvDone&&(mv.sh==='ganso'||mv.sh==='balanc')?.4:0)+(part==='finta'?.35:0)}}
 }
-function startDive(p){if(p.diving>0||p.stun>0||p.jumping)return;const tx=pred&&recv===p.team?pred.x:ball.p.x,tz=pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
-function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'&&p.rig&&p.rig.acts.bloq_shark)playOne(p,'bloq_shark',1.1,.05);else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
+function startDive(p,ox,oz){if(p.diving>0||p.stun>0||p.jumping)return;const tx=ox!==undefined?ox:pred&&recv===p.team?pred.x:ball.p.x,tz=oz!==undefined?oz:pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
+function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jv=p.vy;p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'&&p.rig&&p.rig.acts.bloq_shark)playOne(p,'bloq_shark',1.1,.05);else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
 
 /* ---------- ponto / saque ---------- */
 function fault(w,why){point(w,why)}
@@ -869,13 +868,15 @@ function stepBall(dt){
         // quanto mais limpo o bloqueio (no meio, bola menos forte), mais o seu direcional manda na bola; bloqueio de shark (pé) controla melhor
         const shk=b.jumpKind==='blockShark',so=sideS(1-toT),sp=Math.hypot(ball.v.x,ball.v.y,ball.v.z),hard=clamp((sp-9)/13,0,1);
         const w=shk?1.05:.8,off=clamp((zc-b.z)/w,-1,1),edge=Math.abs(off);
-        const ctl=clamp((toT===0?1:.75)*(shk?1.1:1)*(1-edge*.75)*(1-hard*.5),.05,1);
+        // tempo do pulo: no alto do pulo o bloqueio é firme; subindo cedo ou já descendo, a bola pega mal na mão/pé e espirra
+        const pk=Math.max(.3,(b.jv||3.9)**2/(2*G)),tq=clamp(b.y/pk,0,1)*(b.vy<0?.85:1);
+        const ctl=clamp((toT===0?1:.75)*(shk?1.1:1)*(1-edge*.75)*(1-hard*.5)*(.3+.7*tq),.05,1);
         let bx=1.3+hard*5.6+edge*1.6+rnd(-.7,.7),bz=zc+ball.v.z*.3+off*(1.6+2.6*hard)+rnd(-.5,.5);
         if(b.blockMv==='crav')bx=1.1+rnd(0,.9);if(b.blockMv==='diag')bz=-Math.sign(zc||1)*3.2;
         if(toT===0){const j=aimJoy(),B=camBasis(),fw=B.rx*j.x+B.fx*j.y,lt=B.rz*j.x+B.fz*j.y,mg=Math.hypot(j.x,j.y);
           const ux=mg<.2?bx:clamp(2.8+fw*3,1,7),uz=mg<.2?bestAim(teams[1]):clamp(lt*3.9,-3.9,3.9),k=mg<.2?ctl*.5:ctl;bx+=(ux-bx)*k;bz+=(uz-bz)*k}
         else{const k=ctl*.55;bz+=(bestAim(teams[0])-bz)*k;bx+=(rnd(1.5,5)-bx)*k}
-        const e=.25+(1-ctl)*1.1;ball.p.x=so*.25;ball.spin=0;
+        const e=.25+(1-ctl)*1.1+(1-tq)*1.4;ball.p.x=so*.25;ball.spin=0;
         const bt=new THREE.Vector3(so*Math.max(.6,bx+gauss()*e),BR,bz+gauss()*e);
         if(shk||hard>.45||b.blockMv==='crav')launchSpd(ball.p,bt,(shk?7:5)+sp*.42+(b.blockMv==='crav'?4:0));else launchApex(ball.p,bt,Math.max(ball.p.y+.4,2.5+rnd(0,.9)),false);
         lastTeam=toT;touches=[0,0];lastP=null;queued=toT===0?null:queued;
@@ -1383,7 +1384,7 @@ homeInfo();$('campX').onclick=()=>$('camp').classList.remove('show');
 let TR=null;
 const TRN={ataque:'Ataque',recepcao:'Recepção',defesa:'Defesa',bloqueio:'Bloqueio',saque:'Saque'};
 const TRH={ataque:'A bola vem levantada pra você: Pé = chapa, Cabeça = cabeçada (◀ pingo, ▲ lobby). Pular → Pé ▼ = shark, Pular → Cabeça = cabeçada no pulo.',recepcao:'A CPU saca: receba (Pé, Peito ou Cabeça), levante (toque de novo, mirando) e ataque.',
-  defesa:'A CPU ataca forte: DEFENDER ▼ (arraste para baixo) se joga na bola, ou receba com Peito.',bloqueio:'Na rede: DEFENDER ▲ = bloqueio de cabeça; DEFENDER ◀ = bloqueio de shark. Aperte antes ou na hora do ataque.',
+  defesa:'A CPU ataca forte: DEFENDER ▼ (arraste para baixo) se joga na bola, ou receba com Peito.',bloqueio:'Na rede: DEFENDER ▲ = bloqueio de cabeça; DEFENDER ◀ = bloqueio de shark. O pulo sai na hora: cedo ou atrasado, a bola pega mal ou passa.',
   saque:'Direcional mira, segure Pé para a força: ▶ forte, ▲ alto, ◀ curto, ▼ com efeito.'};
 const noJ=e=>e.jk!=='shark'&&e.jk!=='head'&&!e.combo,atk0=e=>e.t==='hit'&&e.team===0&&e.act==='ataque';
 const mvn=(e,n)=>e.t==='hit'&&e.team===0&&e.mv===n;
@@ -1551,7 +1552,11 @@ function defAct(v){if(state!=='rally'||paused||!ctrl)return;
 // se jogar: defesa planejada se der pra alcançar; se não der, o atleta mais perto se joga do mesmo jeito (pode não chegar)
 // apertou antes do ataque deles: fica armado e sai na hora da batida
 let DARM=0;
-function doDive(){if(recv===1&&lastTeam===1){DARM=now+2.4;call('Defender armado');return}
+function doDive(){
+  if(recv===1){// ainda não atacaram: se joga na hora, para onde o direcional aponta (ou para o lado da bola) — cedo demais, provavelmente erra
+    const p=ctrl&&!ctrl.jumping&&ctrl.diving<=0&&ctrl.stun<=0?ctrl:null;if(!p)return;const j=joy(),B=camBasis();let dx,dz;
+    if(Math.hypot(j.x,j.y)>.3){dx=B.rx*j.x+B.fx*j.y;dz=B.rz*j.x+B.fz*j.y}else{dx=.2;dz=ball.p.z-p.z;if(Math.abs(dz)<.3)dz=0}
+    const d=Math.hypot(dx,dz)||1;startDive(p,p.x+dx/d*2.5,p.z+dz/d*2.5);call('Se jogou cedo!');return}
   if(tryDefend(0)){DEFW=-9;call('Defender!');return}
   const tx=pred?pred.x:ball.p.x,tz=pred?pred.z:ball.p.z,p=[...teams[0]].sort((a,b)=>Math.hypot(a.x-tx,a.z-tz)-Math.hypot(b.x-tx,b.z-tz)).find(q=>!q.jumping&&q.diving<=0&&q.stun<=0);
   if(p){if(cfg.team!=='cpu')ctrl=p;startDive(p);call('Se jogou!')}}
@@ -1566,8 +1571,6 @@ function blockNow(shark,bv,go){const c=charging;if(c){charging=null;c.el.classLi
   if(b.jumping){if(shark&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.6){b.jumpKind='blockShark';b.anim={type:'blockShark',t:0,dur:.6};b.vy+=.4;if(b.rig&&b.rig.acts.bloq_shark)playOne(b,'bloq_shark',1.1,.15)}return}
   if(Math.abs(b.x)>3.5){call('Longe da rede pra bloquear');return}
   // apertou antes do ataque deles: o bloqueio fica armado e o pulo sai sozinho na hora da batida (Pé logo depois vira shark)
-  if(!go&&bv!=='fake'){if(BARM&&shark&&!BARM.shark){BARM.shark=true;call('Bloqueio de shark');return}
-    if(recv===1&&lastTeam===1&&ball.p.y>2.6){BARM={shark,bv,until:now+2.4};call(shark?'Bloqueio de shark':'Bloqueio');return}}
   let zc=ball.p.z;if(ball.v.x<-.5&&ball.p.x>0)zc+=ball.v.z*(ball.p.x/-ball.v.x);
   if(bv==='fake'){b.blockGlide={x:-3.4,z:b.z};jump(b,2.6,'hop');call('Finta de bloqueio');return}
   b.blockMv=bv||null;b.blockGlide={x:-.75,z:clamp(zc,-4,4)};jump(b,3.9,shark?'blockShark':'blockHead')}
