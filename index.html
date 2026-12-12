@@ -1527,11 +1527,15 @@ const btnEl={passe:$('bP'),lanc:$('bL'),chute:$('bC'),acel:$('bA')};
 // botão Pular: sozinho pula (perto da rede na defesa = bloqueio); junto com outro botão vira combinação
 function jumpDown(){ensureAudio();input.jumpHeld=true;input.jumpAt=performance.now();input.jumpUsed=false;input.solo=false;
   if(!charging&&blockSpot()){clearTimeout(input.blkT);input.blkT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},150);return}
-  if(!charging&&state==='rally'&&mode()==='defesa'&&recv===0&&ballFast()){DEFW=tryDefend(0)?-9:now;input.jumpUsed=true;input.solo=true;call('Salvar!');return}
+  if(!charging&&state==='rally'&&mode()==='defesa'&&recv===0&&ballFast()){const sv=()=>{DEFW=tryDefend(0)?-9:now;input.solo=true;call('Salvar!')};
+    // com alguém na rede, espera um instante: se o Pé vier logo depois, é o movimento de shark (mesmo atrasado), não o salvar
+    if(lateBlock()){clearTimeout(input.blkT);input.blkT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo){input.jumpUsed=true;sv()}},150)}else{input.jumpUsed=true;sv()}return}
   if(charging){charging.jmp=true;input.jumpUsed=true;return}
 }
 // Pular sozinho só sai na hora quando é bloqueio (adversário com a bola e você perto da rede);
 // nos outros casos ele espera um instante: se Pé, Peito ou Cabeça vier logo depois, vira combinação (Pular e depois o botão, em sequência)
+// Pular→Pé com o jogador perto da rede depois do ataque deles: faz o shark de bloqueio de qualquer jeito, como na vida real (pode chegar atrasado)
+function lateBlock(){if(state!=='rally'||mode()!=='defesa'||lastTeam!==1)return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
 function blockSpot(){if(state!=='rally'||mode()!=='defesa')return false;
   // vale com o adversário montando a jogada (recv 1) e também logo depois do ataque dele, enquanto a bola ainda não passou da rede
   if(!(recv===1||(lastTeam===1&&ball.p.x>-.9&&ball.v.x<0)))return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
@@ -1555,6 +1559,7 @@ function soloJump(){input.solo=true;if(state!=='rally'||!ctrl||paused)return;if(
 function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(LV()==='avancado'&&(input.jumpHeld||(!input.solo&&performance.now()-(input.jumpAt||-1e9)<650))){charging.jmp=true;input.jumpUsed=true;clearTimeout(input.hopT)}
   // bloqueio de shark sai na hora de apertar o Pé (com Pular segurado, em sequência, ou logo depois de pular para o bloqueio de cabeça)
   if(LV()!=='avancado'&&blockSpot()&&btn!=='lanc'){const sk=LV()==='simples'?btn==='passe':btn==='chute';blockNow(sk);return}
+  if(btn==='chute'&&!blockSpot()&&lateBlock()&&(input.jumpHeld||performance.now()-(input.jumpAt||-1e9)<650)){input.jumpUsed=true;clearTimeout(input.blkT);blockNow(true,null,true);return}
   if(btn==='chute'&&blockSpot()){const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
     if(charging.jmp||(b.jumping&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.6)||performance.now()-(input.jumpAt||-1e9)<650){input.jumpUsed=true;clearTimeout(input.blkT);blockNow(true);return}}
   if(state==='rally'&&(mode()==='ataque'||mode()==='defesa')){charging.aim=true;charging.aimType='mv';const m=moveOf(charging),b=m?mvBase(m):{x:5,z:0};ATK.x=b.x;ATK.z=b.z;ATK.bz=b.z}}
