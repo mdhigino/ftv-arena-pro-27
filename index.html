@@ -76,6 +76,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .btn .u{top:6px}.btn .d{bottom:6px}.btn .l{left:8px}.btn .r{right:8px}
 .btn[data-dir=up] .u,.btn[data-dir=down] .d,.btn[data-dir=back] .l,.btn[data-dir=fwd] .r{color:var(--y);opacity:1;font-size:15px}
 #bL{left:76px;top:44px}#bC{left:0;bottom:0}#bP{right:0;top:0}#bA{right:4px;bottom:6px;width:116px;height:116px}
+#bA.def{background:rgba(200,60,30,.55)!important;border-color:#ffb08a!important}#bA.def .lb{font-size:.8em}#bA.def::after{content:'▲ bloq  ◀ shark  ▼ peixe';position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
 #mode{position:absolute;right:0;top:-36px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:17px;letter-spacing:.06em}
 #mode b{background:var(--y);color:var(--navy);padding:2px 10px;border-radius:6px}
 #mode b.def{background:#3fa9ff;color:#04203a}
@@ -240,7 +241,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <li><b>Direcional</b> move o atleta; empurrado até o fim, ele corre.</li>
         <li><b>Pé, Peito e Cabeça</b>: cada um é uma parte do corpo; a seta e o Pular escolhem a jogada (ataque ou defesa muda sozinho).</li>
         <li><b>Toque</b> = jogada normal · <b>segure</b> = força · <b>arraste</b> = variação.</li>
-        <li><b>Pular → botão</b> (em sequência ou juntos) = jogada com pulo: Pular → Cabeça ataca de cabeça, Pular → Pé ▼ é shark. Pular sozinho: na rede bloqueia; com a bola forte vindo, salva.</li>
+        <li><b>Pular → botão</b> (em sequência ou juntos) = jogada com pulo: Pular → Cabeça ataca de cabeça, Pular → Pé ▼ é shark. Com a bola do adversário o Pular vira <b>Defender</b>: arraste ▲ bloqueio de cabeça, ◀ bloqueio de shark, ▼ se jogar na bola.</li>
         <li>Segurando o botão, o direcional <b>mira</b> (verde na recepção e levantada, laranja no ataque).</li>
         <li><b>Set</b>: ganha quem fizer os pontos do set com <b>2 de vantagem</b>. Empatou no fim, segue até alguém abrir 2.</li>
       </ul>
@@ -323,7 +324,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>1º e 2º toque</td><td>Pé, Peito ou Cabeça = toque com aquela parte. Segurando, o direcional mira onde a bola cai. A seta não muda nada aqui.</td></tr>
         <tr><td>3º toque</td><td>Toque = ataque normal · <span class="k">◀</span> pingo · <span class="k">▲</span> lobby (Cabeça com Pular: ganso).</td></tr>
         <tr><td>Pular + botão</td><td>Dois jeitos: segurar o Pular e apertar o botão, <b>ou em sequência</b>: toca no Pular e logo depois (até meio segundo) aperta Pé, Peito ou Cabeça. Na rede, com o adversário atacando, o Pular sozinho já bloqueia na hora. <b>Arrastando o Pular</b>, ele também mira: dá para segurar o Pular com um dedo, arrastar para escolher onde a bola vai e apertar o outro botão com o outro dedo.</td></tr>
-        <tr><td>Pular sozinho</td><td>Na rede, com o adversário atacando: <b>bloqueio de cabeça</b> (Pular → Pé = bloqueio de shark). Com uma bola forte vindo: <b>salvar</b> (o atleta se joga). Fora disso, pulinho.</td></tr>
+        <tr><td>Defender</td><td>Com a bola do adversário o botão Pular vira <b>Defender</b>. Arraste: <span class="k">▲</span> bloqueio de cabeça · <span class="k">◀</span> bloqueio de shark (sai mesmo atrasado, como na vida real) · <span class="k">▼</span> se jogar na bola. Só tocar: na rede bloqueia de cabeça, longe da rede se joga.</td></tr>
         <tr><td>C · II</td><td>Troca a câmera · pausa.</td></tr>
       </table>
       <div class="tip"><b>Apertar antes:</b> pode apertar antes da bola chegar, o atleta executa na hora certa (o botão fica com borda amarela). Soltar bem na hora dá <b>TIMING PERFEITO</b>.</div>
@@ -355,7 +356,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <tr><td>Bicicleta</td><td>Pé ▼ no ataque: de costas para a rede, o pé pega a bola lá no alto.</td></tr>
         <tr><td>Finta de bloqueio</td><td>Pular + Cabeça ◀ na defesa: ameaça o bloqueio e recua para defender.</td></tr>
         <tr><td>Bloqueio cravado</td><td>Pular + Cabeça ▼: fecha para baixo, a bola volta forte perto da rede.</td></tr>
-        <tr><td>Bloqueio</td><td>Pular sozinho = bloqueio de cabeça na hora. <b>Pular + Pé</b> (juntos ou em sequência) = bloqueio de shark na hora de apertar o Pé. Os outros bloqueios do Pular + Cabeça saem ao soltar. O direcional escolhe onde a bola cai.</td></tr>
+        <tr><td>Bloqueio</td><td>Defender ▲ = bloqueio de cabeça · Defender ◀ = bloqueio de shark. Apertando antes do ataque deles o bloqueio fica armado e o pulo sai na hora da batida. O direcional escolhe onde a bola cai.</td></tr>
       </table>
     </section>
     <section data-s="pc">
@@ -658,6 +659,7 @@ const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 
 function onTraj(){
   pred=predict();const R=pred.x<0?0:1;recv=R;
+  if(DARM){if(now>DARM||lastTeam===0||state!=='rally')DARM=0;else if(lastTeam===1&&R===0){DARM=0;setTimeout(doDive,0)}}
   if(BARM){const a=BARM;if(now>a.until||lastTeam===0||state!=='rally')BARM=null;else if(lastTeam===1&&R===0){BARM=null;blockNow(a.shark,a.bv,true)}}
   for(const pl of all){pl.pre=null;pl.planFinta=false;pl.leave=false;pl.planShark=false;pl.rr=Math.random();pl.react=now+(pl.team===1?D().read:.04)}
   const tm=teams[R];
@@ -841,7 +843,7 @@ function place(p,x,z){if(p.rig)p.rig.one=null;Object.assign(p,{celeb:null,ret:fa
 let aiServeAt=0;
 function setupServe(){
   for(const q of all)q.stam=Math.min(1,(q.stam??1)+.2);
-  state='serve';stateT=0;ball.live=false;touches=[0,0];lastTeam=-1;lastP=null;queued=null;pred=null;recv=-1;next=[null,null];BARM=null;
+  state='serve';stateT=0;ball.live=false;touches=[0,0];lastTeam=-1;lastP=null;queued=null;pred=null;recv=-1;next=[null,null];BARM=null;DARM=0;
   const T=serving,s=sideS(T),srv=teams[T][serverIdx[T]],mt=mate(srv),sz=laneSign(srv)*1.6;
   place(srv,s*9.7,sz);place(mt,s*4.2,-sz*.9);
   const r=teams[1-T];place(r[0],-s*5.6,laneSign(r[0])*2.1);place(r[1],-s*5.6,laneSign(r[1])*2.1);
@@ -1381,7 +1383,7 @@ homeInfo();$('campX').onclick=()=>$('camp').classList.remove('show');
 let TR=null;
 const TRN={ataque:'Ataque',recepcao:'Recepção',defesa:'Defesa',bloqueio:'Bloqueio',saque:'Saque'};
 const TRH={ataque:'A bola vem levantada pra você: Pé = chapa, Cabeça = cabeçada (◀ pingo, ▲ lobby). Pular → Pé ▼ = shark, Pular → Cabeça = cabeçada no pulo.',recepcao:'A CPU saca: receba (Pé, Peito ou Cabeça), levante (toque de novo, mirando) e ataque.',
-  defesa:'A CPU ataca forte: PULAR salva (o atleta se joga), ou receba com Peito.',bloqueio:'Na rede: PULAR = bloqueio de cabeça; PULAR → PÉ = bloqueio de shark. Aperte na hora do ataque.',
+  defesa:'A CPU ataca forte: DEFENDER ▼ (arraste para baixo) se joga na bola, ou receba com Peito.',bloqueio:'Na rede: DEFENDER ▲ = bloqueio de cabeça; DEFENDER ◀ = bloqueio de shark. Aperte antes ou na hora do ataque.',
   saque:'Direcional mira, segure Pé para a força: ▶ forte, ▲ alto, ◀ curto, ▼ com efeito.'};
 const noJ=e=>e.jk!=='shark'&&e.jk!=='head'&&!e.combo,atk0=e=>e.t==='hit'&&e.team===0&&e.act==='ataque';
 const mvn=(e,n)=>e.t==='hit'&&e.team===0&&e.mv===n;
@@ -1395,8 +1397,8 @@ const TUT=[
  {d:'ataque',txt:'Toque no PULAR e logo depois no PÉ arrastando ▼: SHARK!',ok:e=>mvn(e,'Shark')},
  {d:'ataque',txt:'PULAR e depois PÉ ◀: pingo de shark.',ok:e=>mvn(e,'Pingo de shark')},
  {d:'ataque',txt:'PULAR e depois CABEÇA ▲: ganso (ameaça o pingo e manda no fundo).',ok:e=>mvn(e,'Ganso')},
- {d:'defesa',txt:'A CPU vai atacar forte. Aperte PULAR quando a bola vier para salvar (o atleta se joga).',ok:e=>e.t==='hit'&&e.team===0},
- {d:'bloqueio',txt:'Na rede: PULAR na hora do ataque = bloqueio de cabeça (PULAR e depois PÉ = bloqueio de shark).',ok:e=>e.t==='block'&&e.team===0},
+ {d:'defesa',txt:'Com a bola deles o Pular vira DEFENDER. A CPU vai atacar forte: arraste DEFENDER ▼ para se jogar na bola.',ok:e=>e.t==='hit'&&e.team===0},
+ {d:'bloqueio',txt:'Na rede: arraste DEFENDER ▲ para bloquear de cabeça ou DEFENDER ◀ para o bloqueio de shark.',ok:e=>e.t==='block'&&e.team===0},
  {d:'saque',txt:'Saque: segure PÉ e solte. Arraste ▶ forte, ▲ alto, ◀ curto, ▼ com efeito.',ok:e=>e.t==='pt'&&e.w===0}];
 function trUI(){const b=document.body;b.classList.add('tr');b.classList.toggle('tut',TR.mode==='tut');
   $('trTitle').textContent=TR.mode==='tut'?`Tutorial ${TR.step+1}/${TUT.length}`:'Treino livre · '+TRN[TR.d];
@@ -1535,7 +1537,24 @@ function jumpDown(){ensureAudio();input.jumpHeld=true;input.jumpAt=performance.n
 // Pular sozinho só sai na hora quando é bloqueio (adversário com a bola e você perto da rede);
 // nos outros casos ele espera um instante: se Pé, Peito ou Cabeça vier logo depois, vira combinação (Pular e depois o botão, em sequência)
 // Pular→Pé com o jogador perto da rede depois do ataque deles: faz o shark de bloqueio de qualquer jeito, como na vida real (pode chegar atrasado)
+setInterval(()=>{const lb=document.querySelector('#bA .lb');if(!lb)return;const t=oppBall()?'Defender':'Pular';if(lb.textContent!==t){lb.textContent=t;$('bA').classList.toggle('def',t==='Defender')}},120);
 function lateBlock(){if(state!=='rally'||mode()!=='defesa'||lastTeam!==1)return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
+// ---------- Defender: com a bola do adversário o Pular vira Defender e a seta escolhe ----------
+// ▲ bloqueio de cabeça · ◀ bloqueio de shark · ▼ se jogar na bola · toque: na rede bloqueia de cabeça, longe da rede se joga
+function oppBall(){if(state==='rally')return mode()==='defesa'&&lastTeam===1;return state==='serve'&&serving===1}
+function netMan(){return Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1]}
+function defAct(v){if(state!=='rally'||paused||!ctrl)return;
+  const near=Math.abs(netMan().x)<=3.5,blk=sh=>{if(blockSpot())blockNow(sh);else if(lateBlock())blockNow(sh,null,true);else call('Longe da rede pra bloquear')};
+  if(v==='up')return blk(false);if(v==='back')return blk(true);
+  if(v==='tap'&&near&&(blockSpot()||(lateBlock()&&!ballFast())))return blk(false);
+  doDive()}
+// se jogar: defesa planejada se der pra alcançar; se não der, o atleta mais perto se joga do mesmo jeito (pode não chegar)
+// apertou antes do ataque deles: fica armado e sai na hora da batida
+let DARM=0;
+function doDive(){if(recv===1&&lastTeam===1){DARM=now+2.4;call('Defender armado');return}
+  if(tryDefend(0)){DEFW=-9;call('Defender!');return}
+  const tx=pred?pred.x:ball.p.x,tz=pred?pred.z:ball.p.z,p=[...teams[0]].sort((a,b)=>Math.hypot(a.x-tx,a.z-tz)-Math.hypot(b.x-tx,b.z-tz)).find(q=>!q.jumping&&q.diving<=0&&q.stun<=0);
+  if(p){if(cfg.team!=='cpu')ctrl=p;startDive(p);call('Se jogou!')}}
 function blockSpot(){if(state!=='rally'||mode()!=='defesa')return false;
   // vale com o adversário montando a jogada (recv 1) e também logo depois do ataque dele, enquanto a bola ainda não passou da rede
   if(!(recv===1||(lastTeam===1&&ball.p.x>-.9&&ball.v.x<0)))return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
@@ -1566,9 +1585,13 @@ function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='ov
 function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{b.setPointerCapture(e.pointerId)}catch(_){}
-    if(name==='pular'){b.classList.add('on');input.pid=e.pointerId;input.psx=e.clientX;input.psy=e.clientY;input.pdx=input.pdy=0;jumpDown();return}startCharge(name,{sx:e.clientX,sy:e.clientY,pid:e.pointerId})});
-  b.addEventListener('pointermove',e=>{if(name==='pular'&&input.pid===e.pointerId){return;input.pdx=clamp((e.clientX-input.psx)/55,-1,1);input.pdy=clamp(-(e.clientY-input.psy)/55,-1,1);const lb=b.querySelector('.lb');if(lb)lb.style.transform=`translate(${input.pdx*14}px,${-input.pdy*14}px)`;return}if(charging&&charging.el===b&&charging.pid===e.pointerId){charging.dx=e.clientX-charging.sx;charging.dy=e.clientY-charging.sy;b.dataset.dir=variantOf(charging)}});
-  const up=e=>{if(name==='pular'){b.classList.remove('on');input.pid=null;if(Math.hypot(input.pdx||0,input.pdy||0)>.2){input.plx=input.pdx;input.ply=input.pdy;input.plt=performance.now();input.pkeep=state==='rally'}input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
+    if(name==='pular'){b.classList.add('on');input.pid=e.pointerId;input.psx=e.clientX;input.psy=e.clientY;input.pdx=input.pdy=0;
+      if(oppBall()){ensureAudio();input.def={done:false};input.jumpAt=performance.now();input.jumpUsed=true;input.jumpHeld=false;return}
+      input.def=null;jumpDown();return}startCharge(name,{sx:e.clientX,sy:e.clientY,pid:e.pointerId})});
+  b.addEventListener('pointermove',e=>{if(name==='pular'&&input.pid===e.pointerId){if(input.def&&!input.def.done){const dx=e.clientX-input.psx,dy=e.clientY-input.psy;const lb=b.querySelector('.lb');if(lb)lb.style.transform=`translate(${clamp(dx/55,-1,1)*14}px,${clamp(dy/55,-1,1)*14}px)`;
+      if(Math.hypot(dx,dy)>=24){input.def.done=true;defAct(Math.abs(dy)>Math.abs(dx)?(dy<0?'up':'down'):(dx>0?'fwd':'back'))}}return;input.pdx=clamp((e.clientX-input.psx)/55,-1,1);input.pdy=clamp(-(e.clientY-input.psy)/55,-1,1);const lb=b.querySelector('.lb');if(lb)lb.style.transform=`translate(${input.pdx*14}px,${-input.pdy*14}px)`;return}if(charging&&charging.el===b&&charging.pid===e.pointerId){charging.dx=e.clientX-charging.sx;charging.dy=e.clientY-charging.sy;b.dataset.dir=variantOf(charging)}});
+  const up=e=>{if(name==='pular'&&input.def){b.classList.remove('on');input.pid=null;const d=input.def;input.def=null;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';if(!d.done)defAct('tap');return}
+    if(name==='pular'){b.classList.remove('on');input.pid=null;if(Math.hypot(input.pdx||0,input.pdy||0)>.2){input.plx=input.pdx;input.ply=input.pdy;input.plt=performance.now();input.pkeep=state==='rally'}input.pdx=input.pdy=0;const lb=b.querySelector('.lb');if(lb)lb.style.transform='';jumpUp();return}if(charging&&charging.el===b&&charging.pid===e.pointerId)release()};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
