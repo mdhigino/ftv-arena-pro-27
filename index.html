@@ -168,6 +168,7 @@ body.tut #trTip{display:block}body.menu #trTip{display:none}
   </div>
   <button id="pauseBtn" aria-label="Pausar">II</button>
   <button id="camBtn" class="topb" aria-label="Trocar câmera">C</button>
+  <button id="fsBtn" class="topb" aria-label="Tela cheia" title="Tela cheia">⛶</button>
   <button id="repBtn" aria-label="Replay do último ponto">▶ Replay (R)</button>
 </div>
 
@@ -474,7 +475,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 <div id="toOv" class="ov"><div class="box"><h2 id="toT">Tempo técnico</h2><p id="toS">Os atletas recuperam o fôlego.</p>
   <h3>Marcação</h3><div class="marc" data-mk="1"></div>
   <button class="cta" id="toGo">Voltar ao jogo</button></div></div>
-<div id="pause" class="ov"><div class="box"><h2>Pausa</h2><p id="pauseS">0 × 0</p><h4 class="pmk">Marcação</h4><div class="marc pmk" data-mk="1"></div><div id="trBar"><div class="r1"><span id="trTitle">Treino</span><span id="trCnt"></span></div><div id="trChips"><button data-d="ataque">Ataque</button><button data-d="recepcao">Recepção</button><button data-d="defesa">Defesa</button><button data-d="bloqueio">Bloqueio</button><button data-d="saque">Saque</button></div><div id="trTxt"></div><div class="r2"><button id="trSkip">Pular passo</button><button id="trRestart">Recomeçar</button><button id="trExit">Sair do treino</button></div></div><p id="fps" style="font-size:15px;opacity:.75;margin-top:-8px"></p><button class="cta" id="resume">Continuar</button><button class="ghost" id="repP">▶ Replay do último ponto</button><button class="ghost" id="cmdBtn2">Comandos</button><button class="ghost" id="restart">Reiniciar</button><button class="ghost" id="toMenu">Menu</button></div></div>
+<div id="pause" class="ov"><div class="box"><h2>Pausa</h2><p id="pauseS">0 × 0</p><h4 class="pmk">Marcação</h4><div class="marc pmk" data-mk="1"></div><div id="trBar"><div class="r1"><span id="trTitle">Treino</span><span id="trCnt"></span></div><div id="trChips"><button data-d="ataque">Ataque</button><button data-d="recepcao">Recepção</button><button data-d="defesa">Defesa</button><button data-d="bloqueio">Bloqueio</button><button data-d="saque">Saque</button></div><div id="trTxt"></div><div class="r2"><button id="trSkip">Pular passo</button><button id="trRestart">Recomeçar</button><button id="trExit">Sair do treino</button></div></div><p id="fps" style="font-size:15px;opacity:.75;margin-top:-8px"></p><button class="cta" id="resume">Continuar</button><button class="ghost" id="fsP">⛶ Tela cheia</button><button class="ghost" id="repP">▶ Replay do último ponto</button><button class="ghost" id="cmdBtn2">Comandos</button><button class="ghost" id="restart">Reiniciar</button><button class="ghost" id="toMenu">Menu</button></div></div>
 <div id="over" class="ov"><div class="box"><h2 id="overT">Vitória!</h2><p id="overS">18 × 12</p><button class="cta" id="again">Jogar de novo</button><button class="ghost" id="toMenu2">Menu</button></div></div>
 <style>
 /* tela limpa: controles menores e translúcidos, textos fora do meio da quadra */
@@ -499,7 +500,7 @@ body.pularE #bA{position:fixed;right:auto!important;left:calc(max(4vw,16px) + 22
 #bL{left:52px;top:30px}#bC{left:0;bottom:0}#bP{right:0;top:0}#bA{right:4px;bottom:4px;width:80px;height:80px}
 .topb{position:absolute;top:calc(8px + env(safe-area-inset-top));width:40px;height:36px;border-radius:9px;border:0;background:rgba(10,29,51,.5);color:#fff;font-weight:800;font-size:15px;pointer-events:auto}
 #pauseBtn{width:40px;height:36px;font-size:15px;background:rgba(10,29,51,.5)}
-#camBtn{right:calc(58px + env(safe-area-inset-right))}
+#camBtn{right:calc(58px + env(safe-area-inset-right))}#fsBtn{right:calc(104px + env(safe-area-inset-right));font-size:19px}#fsBtn.need{background:#ffd23f;color:#0a1d33;animation:fsp 1.2s ease-in-out infinite}@keyframes fsp{50%{transform:scale(1.12)}}body.fsOn #fsBtn{display:none}body.noFs #fsBtn{display:none}
 #repP:disabled{opacity:.45}
 #sel #uniRow,#sel #kitRow{display:none}#sel footer #selBack{flex:0 0 auto}
 #pre{background:radial-gradient(ellipse at 50% 45%,rgba(9,30,60,.15) 0,rgba(6,18,40,.88) 62%);z-index:5}
@@ -1998,6 +1999,13 @@ function startGame(){TOc=[1,1];TOpend=false;toBtnUpd();if(TR)trEnd();if(MATCH){M
 function toMenu(){if(TR)trEnd();MATCH=null;$('again').textContent='Jogar de novo';state='menu';paused=false;document.body.classList.add('menu');['over','pause'].forEach(i=>$(i).classList.remove('show'));$('menu').classList.add('show');idlePlace();homeInfo()}
 function gameOver(w){state='over';$('overT').textContent=w===0?'Vitória!':'Derrota';$('overS').textContent=MATCH&&MATCH.best3?`Sets ${MATCH.won[0]} × ${MATCH.won[1]} (${MATCH.sets.map(x=>x.join('-')).join(', ')})`:`${score[0]} × ${score[1]}`;campOver(w);$('over').classList.add('show');if(w===0)cheer=4}
 function idlePlace(){place(teams[0][0],-5.5,-2);place(teams[0][1],-2,1.5);place(teams[1][0],5.5,2);place(teams[1][1],2,-1.5);ball.live=false;ball.p.set(-1.2,BR,.8);ball.v.set(0,0,0);ctrl=null}
+// tela cheia: botão no jogo e no pause; quando o jogo volta sem tela cheia (saiu do app), o botão pisca pra pedir de novo
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsCan=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function goFull(){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!fsEl()){const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}catch(_){}}
+function fsUpd(){const on=!!fsEl();document.body.classList.toggle('fsOn',on);document.body.classList.toggle('noFs',!fsCan);$('fsBtn').classList.toggle('need',!on&&document.body.dataset.wasFs==='1');$('fsP').style.display=on||!fsCan?'none':'';if(on)document.body.dataset.wasFs='1'}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsUpd));document.addEventListener('visibilitychange',()=>setTimeout(fsUpd,300));
+$('fsBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goFull()});$('fsP').addEventListener('click',()=>goFull());fsUpd();
 $('play').onclick=()=>{ensureAudio();try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}}catch(_){}openSel()};$('again').onclick=()=>{if(MATCH&&MATCH.camp){const m=MATCH;MATCH=null;$('again').textContent='Jogar de novo';state='menu';document.body.classList.add('menu');$('over').classList.remove('show');$('menu').classList.add('show');idlePlace();openCamp()}else startGame()};$('restart').onclick=()=>{if(TR){paused=false;$('pause').classList.remove('show');trDrill()}else startGame()};
 $('resume').onclick=togglePause;$('toMenu').onclick=toMenu;$('toMenu2').onclick=toMenu;
 const openCmds=()=>{$('cmds').classList.add('show')};$('cmdBtn').onclick=openCmds;$('cmdBtn2').onclick=openCmds;$('cmdClose').onclick=()=>$('cmds').classList.remove('show');
