@@ -340,8 +340,29 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
   <header><h2>Escolha os atletas</h2><nav id="selTabs"><button data-t="0" class="sel">Sua dupla</button><button data-t="1">Dupla da CPU</button></nav><button class="x" id="selClose" aria-label="Voltar">✕</button></header>
   <div id="uniRow"></div>
   <div id="selGrid"></div>
-  <footer><div class="sum" id="selSum"></div><button class="ghost" id="selRnd">🎲 Sortear CPU</button><button class="cta" id="selGo">COMEÇAR</button></footer>
+  <footer><button class="ghost" id="selBack">← Voltar</button><div class="sum" id="selSum"></div><button class="ghost" id="selRnd">🎲 Sortear</button><button class="cta" id="selGo">PRÓXIMO ›</button></footer>
 </div></div>
+<!-- pré-jogo: as duplas de cada lado (roupa e cor embaixo), a arena no meio e os ajustes da partida -->
+<div id="pre" class="ov"><div class="pbox">
+  <div class="pside" id="preL"></div>
+  <div class="pmid">
+    <h2 id="preArena">FTV Arena Pro</h2>
+    <p id="preEnv">☀ Dia · Sol</p>
+    <div class="pwin"></div>
+    <p id="preInfo"></p>
+    <button class="ghost" id="preSet">⚙ Ajustes da partida</button>
+  </div>
+  <div class="pside" id="preR"></div>
+  <div class="pfoot"><button class="ghost" id="preBack">← Voltar</button><button class="cta" id="preGo">INICIAR PARTIDA ›</button></div>
+</div></div>
+<div id="mset" class="ov"><div class="cbox"><header><h2>Ajustes da partida</h2><button class="x" id="msetX" aria-label="Fechar">✕</button></header><div class="mbody">
+  <div class="opt"><span>Arena</span><div class="chips" data-k="arena"><button data-v="ftv">FTV Arena Pro</button></div><small class="mh">Mais arenas em breve.</small></div>
+  <div class="opt"><span>Período</span><div class="chips" data-k="periodo"><button data-v="dia">☀ Dia</button><button data-v="tarde">🌇 Pôr do sol</button><button data-v="noite">🌙 Noite</button></div></div>
+  <div class="opt"><span>Clima</span><div class="chips" data-k="clima"><button data-v="sol">Céu limpo</button><button data-v="nublado">Nublado</button></div></div>
+  <div class="opt"><span>Pontos do set</span><div class="chips" data-k="pts"><button data-v="12">12 pontos</button><button data-v="18">18 pontos</button></div></div>
+  <div class="opt"><span>Bola</span><div class="chips" data-k="ball"><button data-v="branca">Branca e preta</button><button data-v="laranja">Laranja e preta</button><button data-v="rosa">Rosa e azul</button><button data-v="verde">Verde e preta</button><button data-v="rosabranca">Rosa e branca</button><button data-v="vermelha">Vermelha e branca</button></div></div>
+  <div class="opt"><span>Dificuldade da CPU</span><div class="chips" data-k="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div>
+</div></div></div>
 <div id="cmds" class="ov"><div class="cbox">
   <header><h2>Comandos</h2><button class="x" id="cmdClose" aria-label="Fechar">✕</button></header>
   <nav id="cmdTabs"><button data-t="basico" class="sel">Básico</button><button data-t="saque">Saque</button><button data-t="defesa">Defesa</button><button data-t="ataque">Ataque</button><button data-t="fintas">Jogadas especiais</button><button data-t="pc">PC e controle</button></nav>
@@ -448,6 +469,35 @@ body.pularE #bA{position:fixed;right:auto!important;left:calc(max(4vw,16px) + 22
 #pauseBtn{width:40px;height:36px;font-size:15px;background:rgba(10,29,51,.5)}
 #camBtn{right:calc(58px + env(safe-area-inset-right))}
 #repP:disabled{opacity:.45}
+#sel #uniRow,#sel #kitRow{display:none}#sel footer #selBack{flex:0 0 auto}
+#pre{background:radial-gradient(ellipse at 50% 45%,rgba(9,30,60,.15) 0,rgba(6,18,40,.88) 62%);z-index:5}
+#pre .pbox{width:min(1100px,100%);height:100%;display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-template-rows:1fr auto;gap:10px 14px;align-items:center}
+#pre .pside{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;min-width:0}
+#pre .pside h3{margin:0;font-size:15px;letter-spacing:.08em;color:var(--y)}#pre #preR h3{color:#7fb6ff}
+#pre .duo{display:flex;gap:6px;justify-content:center}
+#pre .duo div{width:min(13vw,118px);border-radius:12px;overflow:hidden;background:linear-gradient(170deg,rgba(255,255,255,.18),rgba(255,255,255,.04));box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);text-align:center}
+#pre .duo img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 15%;display:block}
+#pre .duo b{display:block;font-size:13px;padding:3px 2px 4px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pre .duo i{font-style:normal;color:var(--y);margin-right:4px}
+#pre .lab{font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+#pre .kits{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#pre .kits button{border-radius:16px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:5px 9px}
+#pre .kits button.sel{background:#fff;color:var(--navy);border-color:#fff}
+#pre .cols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:220px}#pre .cols button{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.3);position:relative;overflow:hidden;padding:0}
+#pre .cols button i{position:absolute;inset:55% 0 0 0}#pre .cols button.sel{border-color:#fff;box-shadow:0 0 0 2px var(--y)}#pre .cols button.orig{background:conic-gradient(#ffd23f,#2d7ff9,#22a35a,#e53935,#ffd23f)}
+#pre .pmid{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;align-self:stretch;justify-content:center;min-width:0}
+#pre .pmid h2{margin:0;font-size:22px}#pre #preEnv{margin:0;font-size:15px;opacity:.9}#pre #preInfo{margin:0;font-size:13px;opacity:.8;text-align:center}
+#pre .pwin{width:100%;flex:1;min-height:90px;max-height:46vh;border-radius:14px;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 0 9999px rgba(0,0,0,0)}
+#pre #preSet{width:auto;padding:0 22px;margin-top:6px;border-radius:24px;font-size:17px;min-height:42px}
+#pre .pfoot{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px}#pre .pfoot .ghost{width:auto;margin:0;padding:0 18px}#pre .pfoot .cta{width:auto;margin:0;padding:0 26px;font-size:21px;min-height:50px}
+#mset{z-index:7}#mset .cbox{width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;background:rgba(8,26,46,.97);border-radius:16px;overflow:hidden}
+#mset header{display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.12)}#mset header h2{margin:0;flex:1;color:var(--y);font-size:22px}
+#mset .x{width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:800}
+#mset .mbody{overflow:auto;padding:6px 16px 14px;color:#fff}#mset .mh{opacity:.65;font-size:12px}
+body.inpre #menu{visibility:hidden}
+@media (max-height:440px){#pre .pbox{gap:4px 10px}#pre .duo div{width:min(10vw,82px)}#pre .duo img{aspect-ratio:1/1}#pre .duo b{font-size:11.5px;padding:2px}#pre .pside{gap:3px}#pre .pside h3{font-size:13px}
+  #pre .kits button{font-size:11px;padding:3px 7px;border-width:1.5px}#pre .cols{max-width:200px;gap:4px}#pre .cols button{width:23px;height:23px;border-width:2px}#pre .lab{font-size:10px;margin-top:0}
+  #pre .pmid h2{font-size:18px}#pre #preEnv{font-size:13px}#pre #preInfo{font-size:11.5px}#pre #preSet{min-height:36px;font-size:15px;margin-top:2px}#pre .pwin{max-height:40vh}
+  #pre .pfoot .cta{min-height:40px;font-size:17px;box-shadow:0 3px 0 #b8901a}#pre .pfoot .ghost{min-height:38px;font-size:15px}}
 #repBtn{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));min-height:36px;padding:0 16px;border:0;border-radius:18px;background:#ffd23f;color:#0a1d33;font-weight:800;font-size:15px;pointer-events:auto}
 @media (max-height:440px){.btn{width:64px;height:64px;font-size:13px}#bA{width:70px;height:70px}#pad{width:184px;height:156px}#bL{left:46px;top:27px}#joy{width:104px;height:104px}#knob{width:48px;height:48px;margin:-24px}#sb{font-size:13px}#sb .pts{font-size:16px}#call{font-size:14px}}
 </style>
@@ -466,7 +516,7 @@ if(typeof THREE==='undefined'){$('err').style.display='grid';throw new Error('th
 const G=8.6,NET_H=2.2,HX=9,HZ=4.5,BR=0.11,JK=1;
 // tim = erro de tempo do bloqueio da CPU (s) · a2 = chance de atacar de 2ª · fin = chance de finta (pingo de shark, pingo de peito, porrada)
 const DIFF={facil:{spd:3.6,err:1.75,blk:.1,shk:.3,read:.38,leave:.55,tim:.17,a2:.03,fin:.08},normal:{spd:4.2,err:1.15,blk:.22,shk:.55,read:.22,leave:.8,tim:.09,a2:.08,fin:.18},dificil:{spd:4.9,err:.72,blk:.36,shk:.75,read:.1,leave:.92,tim:.04,a2:.14,fin:.28}};
-const cfg={diff:'normal',pts:18,assist:true,team:'solo'};
+const cfg={diff:'normal',pts:18,assist:true,team:'solo',periodo:'dia',clima:'sol',arena:'ftv'};
 try{const s=JSON.parse(localStorage.getItem('ftv-cfg')||'null');if(s)Object.assign(cfg,s)}catch(e){}
 const D=()=>DIFF[cfg.diff]||DIFF.normal;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -485,7 +535,7 @@ const cam=new THREE.PerspectiveCamera(36,1,.1,600);
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=4;return t}
 scene.background=ctex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a7fd0');g.addColorStop(.6,'#8fcdf0');g.addColorStop(1,'#e9f6fb');x.fillStyle=g;x.fillRect(0,0,w,h)});
 scene.fog=new THREE.Fog(0xd3ecf7,90,420);
-scene.add(new THREE.HemisphereLight(0xd8ecff,0xb08a50,.5));
+const hemi=new THREE.HemisphereLight(0xd8ecff,0xb08a50,.5);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,1.0);sun.position.set(-14,26,16);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-16,right:16,top:13,bottom:-13,near:1,far:90});sun.shadow.bias=-.0008;
 scene.add(sun);
@@ -1329,7 +1379,7 @@ function loadRig(){
 /* ---------- escolha dos atletas ---------- */
 let selT=0;
 function renderSel(){
-  const g=$('selGrid');g.innerHTML='';const S=cfg.sel;
+  const g=$('selGrid');g.innerHTML='';const S=cfg.sel;try{selStep()}catch(_){}
   for(const a of ROSTER){const r=RAT(a.at),in0=S.t0.indexOf(a.id),in1=S.t1.indexOf(a.id);
     const b=document.createElement('button');b.type='button';b.className='ath'+(in0>=0?' t0':in1>=0?' t1':'')+((selT===0?in1:in0)>=0?' lock':'');
     // carta de atleta: cor pela nota geral (lenda ≥ 93, ouro ≥ 88, prata ≥ 84, bronze)
@@ -1355,11 +1405,37 @@ function pickAth(id){const S=cfg.sel,mine=S['t'+selT],other=S['t'+(1-selT)];
   saveCfg();renderSel();loadChar(id).catch(()=>{})}
 function saveCfg(){try{localStorage.setItem('ftv-cfg',JSON.stringify(cfg))}catch(_){}try{homeInfo()}catch(_){}}
 function openSel(){MATCH=null;selT=0;renderSel();$('sel').classList.add('show')}
+// passo a passo: 1) sua dupla → 2) dupla da CPU (ou sortear) → pré-jogo
+function selStep(){const h=$('sel').querySelector('header h2');h.textContent=selT===0?'1 · Escolha a sua dupla':'2 · Escolha a dupla da CPU';
+  $('selBack').style.display=selT===0?'none':'';$('selRnd').style.display=selT===1?'':'none';$('selGo').textContent='PRÓXIMO ›'}
+$('selBack').onclick=()=>{selT=0;renderSel()};
+const ENVN={dia:'☀ Dia',tarde:'🌇 Pôr do sol',noite:'🌙 Noite'},CLIN={sol:'Céu limpo',nublado:'Nublado'},ARN={ftv:'FTV Arena Pro'};
+function renderPreInfo(){if(!$('pre'))return;$('preArena').textContent=ARN[cfg.arena||'ftv'];$('preEnv').textContent=`${ENVN[cfg.periodo||'dia']} · ${CLIN[cfg.clima||'sol']}`;
+  $('preInfo').textContent=`Bola ${(BOLAS[cfg.ball||'branca']||BOLAS.branca).n.toLowerCase()} · set de ${cfg.pts} pontos · CPU ${({facil:'fácil',normal:'normal',dificil:'difícil'})[cfg.diff]||''}`}
+function preSide(t){const ids=cfg.sel['t'+t],el=$(t?'preR':'preL'),cur=cfg.uni[t];
+  el.innerHTML=`<h3>${t?'CPU':'VOCÊ'}</h3><div class="duo">${ids.map(i=>{const a=RID(i);return`<div><img src="por_${i}.jpg" alt=""><b><i>${RAT(a.at).OVR}</i>${a.nome}</b></div>`}).join('')}</div><span class="lab">Roupa</span><div class="kits"></div><span class="lab">Cor do uniforme</span><div class="cols"></div>`;
+  const k=el.querySelector('.kits');for(const K of KITS){const b=document.createElement('button');b.type='button';b.textContent=K.nome;if((cfg.kit[t]||'regata')===K.id)b.className='sel';b.onclick=()=>{cfg.kit[t]=K.id;saveCfg();preSide(t);if(RIG.ok)all.filter(q=>q.team===t).forEach(dressPlayer)};k.appendChild(b)}
+  const c=el.querySelector('.cols');for(const U of UNIS){const b=document.createElement('button');b.type='button';b.title=U.nome;b.setAttribute('aria-label','Uniforme '+U.nome);if(U.id==='orig')b.className='orig';else{b.style.background=U.top;b.innerHTML=`<i style="background:${U.bot}"></i>`}
+    if(U.id===cur)b.classList.add('sel');b.onclick=()=>{cfg.uni[t]=U.id;if(U.id!=='orig'&&cfg.uni[1-t]===U.id)cfg.uni[1-t]=UNIS.find(x=>x.id!==U.id&&x.id!=='orig'&&x.id!==cfg.uni[t]).id;saveCfg();preSide(0);preSide(1)};c.appendChild(b)}}
+function openPre(){document.body.classList.add('inpre');$('sel').classList.remove('show');preSide(0);preSide(1);renderPreInfo();$('pre').classList.add('show')}
+$('preBack').onclick=()=>{document.body.classList.remove('inpre');$('pre').classList.remove('show');selT=1;renderSel();$('sel').classList.add('show')};
+$('preSet').onclick=()=>$('mset').classList.add('show');$('msetX').onclick=()=>{$('mset').classList.remove('show');renderPreInfo()};
+// período e clima: céu, neblina e luzes da arena
+function applyEnv(){const P=cfg.periodo||'dia',nub=cfg.clima==='nublado';
+  const E={dia:{sky:['#2a7fd0','#8fcdf0','#e9f6fb'],fog:0xd3ecf7,hs:0xd8ecff,hg:0xb08a50,hi:.5,sc:0xfff0d0,si:1.0,sp:[-14,26,16]},
+    tarde:{sky:['#3b3a78','#f08a4b','#ffd29a'],fog:0xf0b88c,hs:0xffd2b0,hg:0x8a5a30,hi:.46,sc:0xffb070,si:.95,sp:[-30,10,12]},
+    noite:{sky:['#03060f','#0b1a36','#1d355e'],fog:0x0b1830,hs:0x8fa6ef,hg:0x1e1810,hi:.16,sc:0xdfe8ff,si:.62,sp:[-6,30,8]}}[P];
+  let sky=E.sky;if(nub)sky=P==='noite'?['#05070c','#141b26','#2a323e']:P==='tarde'?['#5a5560','#a8877a','#d9c3b0']:['#7d8a96','#aab4bd','#d5dadf'];
+  scene.background=ctex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,sky[0]);g.addColorStop(.6,sky[1]);g.addColorStop(1,sky[2]);x.fillStyle=g;x.fillRect(0,0,w,h)});
+  scene.fog.color.setHex(nub&&P!=='noite'?0xc9cfd4:E.fog);hemi.color.setHex(E.hs);hemi.groundColor.setHex(E.hg);hemi.intensity=E.hi+(nub?.15:0);
+  sun.color.setHex(E.sc);sun.intensity=E.si*(nub?.5:1);sun.position.set(...E.sp);scene.fog.near=P==='noite'?26:90;scene.fog.far=P==='noite'?95:420}
+applyEnv();
 $('selTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;selT=+b.dataset.t;renderSel()};
 $('selClose').onclick=()=>$('sel').classList.remove('show');
 $('selRnd').onclick=()=>{const free=ROSTER.map(a=>a.id).filter(i=>!cfg.sel.t0.includes(i)).sort(()=>Math.random()-.5);cfg.sel.t1=[free[0],free[1]];saveCfg();renderSel()};
-$('selGo').onclick=()=>{const b=$('selGo');if(b.disabled)return;
-  const go=()=>{b.disabled=false;b.textContent='COMEÇAR';$('sel').classList.remove('show');startGame()};
+$('selGo').onclick=()=>{if(selT===0){selT=1;renderSel();return}openPre()};
+$('preGo').onclick=()=>{const b=$('preGo');if(b.disabled)return;
+  const go=()=>{b.disabled=false;b.textContent='INICIAR PARTIDA ›';$('pre').classList.remove('show');document.body.classList.remove('inpre');startGame()};
   if(RIG.fail||!ANIMP){go();return}
   b.disabled=true;b.textContent='CARREGANDO… 0%';
   loadTeams(f=>{b.textContent=`CARREGANDO… ${Math.round(f*100)}%`}).then(go).catch(e=>{console.warn(e);b.disabled=false;b.textContent='TENTAR DE NOVO';call('Não deu para carregar o atleta. Verifique a internet.')})};
@@ -1842,7 +1918,7 @@ $('repBtn').addEventListener('pointerdown',e=>{e.preventDefault();startReplay()}
 $('repP').addEventListener('click',()=>{if($('repP').disabled)return;if(paused)togglePause();startReplay()});
 document.querySelectorAll('.chips').forEach(ch=>{const k=ch.dataset.k;const cur=()=>String(k==='assist'?(cfg.assist?1:0):k==='ball'?(cfg.ball||'branca'):k==='cmd'?(cfg.cmd||'assist'):k==='pulo'?(cfg.pulo||'D'):k==='nivel'?(cfg.nivel||'padrao'):cfg[k]);
   const paint=()=>ch.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===cur()));paint();
-  ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(k==='assist')cfg.assist=v==='1';else if(k==='pts')cfg.pts=+v;else cfg[k]=v;if(k==='ball'){ballM.material.map=ballCanvas(v);ballM.material.needsUpdate=true}if(k==='pulo')document.body.classList.toggle('pularE',v==='E');paint();try{localStorage.setItem('ftv-cfg',JSON.stringify(cfg))}catch(_){}})});
+  ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(k==='assist')cfg.assist=v==='1';else if(k==='pts')cfg.pts=+v;else cfg[k]=v;if(k==='ball'){ballM.material.map=ballCanvas(v);ballM.material.needsUpdate=true}if(k==='pulo')document.body.classList.toggle('pularE',v==='E');if(k==='periodo'||k==='clima')applyEnv();document.querySelectorAll(`.chips[data-k="${k}"]`).forEach(o=>o!==ch&&o.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.v===String(cfg[k]))));try{renderPreInfo()}catch(_){}paint();try{localStorage.setItem('ftv-cfg',JSON.stringify(cfg))}catch(_){}})});
 
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;BASEFOV=clamp(2*Math.atan(Math.tan(30*Math.PI/180)/cam.aspect)*180/Math.PI,26,64);cam.fov=BASEFOV;cam.updateProjectionMatrix()}
 let BASEFOV=36;function setFov(f){f*=1-.1*Math.sin(Math.PI*Math.min(1,fovKick));if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}}
