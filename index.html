@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>FTV Arena Pro 27</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a1d33">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="FTV Arena Pro 27: simulador jogável de futevôlei 2x2 em 3D numa praia, que roda no navegador do celular ou do PC. O jogador controla a dupla com direcional analógico e quatro botões no estilo de jogos de futebol de celular: recepção, levantada, ataque com shark, lobby e pingo, bloqueio e peixinho, com barra de força. Jogo esportivo de praia contra a CPU.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -857,10 +855,10 @@ const ballM=mesh(new THREE.SphereGeometry(BR,32,24),new THREE.MeshPhongMaterial(
 const ball={p:new THREE.Vector3(0,BR,0),v:new THREE.Vector3(),live:false};
 const ring=(r1,r2,c,o)=>{const m=mesh(new THREE.RingGeometry(r1,r2,36),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),0,.025,0);m.rotation.x=-Math.PI/2;m.visible=false;return m};
 const REP={buf:[],last:null,play:null,on:false,t:0,saved:null,cum:[]};
-function snap(dt){return{dt,b:[ball.p.x,ball.p.y,ball.p.z],p:all.map(p=>{const r=p.rig;let n=null,at=0;if(r){n=r.cur||'parado';at=r.acts[n].a.time}return[p.x,p.y,p.z,p.face,n,at,p.diving>0?Math.min(1.35,(.75-p.diving)*6):0]})}}
+function snap(dt){return{dt,b:[ball.p.x,ball.p.y,ball.p.z],p:all.map(p=>{const r=p.rig;let n=null,at=0;if(r){n=r.one&&r.acts[r.one.name]?r.one.name:(r.cur||'parado');if(!r.acts[n])n='parado';at=r.acts[n].a.time}return[p.x,p.y,p.z,p.face,n,at,p.diving>0?Math.min(1.35,(.75-p.diving)*6):0]})}}
 function applySnap(S){ball.p.set(S.b[0],S.b[1],S.b[2]);ballM.position.copy(ball.p);
   all.forEach((p,i)=>{const d=S.p[i];p.x=d[0];p.y=d[1];p.z=d[2];p.face=d[3];const g=p.m.g;g.position.set(d[0],d[1],d[2]);g.rotation.y=d[3];g.rotation.x=p.rig?0:d[6];p.m.tr.position.set(d[0],.02,d[2]);
-    const r=p.rig;if(r&&d[4]){for(const n in r.acts){const o=r.acts[n];o.w=n===d[4]?1:0;o.a.setEffectiveWeight(o.w)}r.acts[d[4]].a.time=d[5];r.mixer.update(0)}})}
+    const r=p.rig;if(r&&d[4]&&r.acts[d[4]]){for(const n in r.acts){const o=r.acts[n];o.w=n===d[4]?1:0;o.a.setEffectiveWeight(o.w)}const A=r.acts[d[4]].a;A.enabled=true;if(!A.isRunning())A.play();A.paused=false;A.time=d[5];r.mixer.update(0)}})}
 function repSrc(){return state!=='rally'&&REP.buf.length>=20?REP.buf:REP.last&&REP.last.length>=20?REP.last:null}
 function startReplay(){if(REP.on){stopReplay();return}const B=repSrc();if(!B)return;REP.play=B;REP.saved=snap(0);REP.on=true;let c=0;REP.cum=B.map(f=>c+=f.dt);REP.t=Math.max(0,c-7);call('REPLAY',true)}
 function stopReplay(){REP.on=false;if(REP.saved)applySnap(REP.saved);REP.saved=null;$('call').classList.remove('show')}
