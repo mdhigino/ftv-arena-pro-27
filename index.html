@@ -74,6 +74,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .btn.off{opacity:.45}
 .btn i{position:absolute;font-style:normal;font-size:10px;opacity:.6}
 .btn .u{top:6px}.btn .d{bottom:6px}.btn .l{left:8px}.btn .r{right:8px}
+/* setas na borda do botão e nome do Cabeça menor, para o ▶ não ficar escondido atrás do texto */
+.btn .l{left:4px!important}.btn .r{right:4px!important}#bP .lb{font-size:.72em}
 .btn[data-dir=up] .u,.btn[data-dir=down] .d,.btn[data-dir=back] .l,.btn[data-dir=fwd] .r{color:var(--y);opacity:1;font-size:15px}
 #bL{left:76px;top:44px}#bC{left:0;bottom:0}#bP{right:0;top:0}#bA{right:4px;bottom:6px;width:116px;height:116px}
 #bA.def{background:rgba(200,60,30,.55)!important;border-color:#ffb08a!important}#bA.def .lb{font-size:.8em}#bA.def::after{content:'▲ bloq  ◀ shark  ▼ peixe';position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
