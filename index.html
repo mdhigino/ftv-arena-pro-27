@@ -57,6 +57,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
   <div id="sb"><div class="tm a"><i id="sv0"></i>VOCÊ<b id="st0" class="sets"></b></div><div class="pts"><span id="s0">0</span><span>×</span><span id="s1">0</span></div><div class="tm b"><b id="st1" class="sets"></b>CPU<i id="sv1"></i></div></div>
   <div id="sub"><span class="dots" id="tdots"><b></b><b></b><b></b></span><span id="setinfo">Set de 18</span></div>
   <div id="hit"><b id="hitW"></b><span id="hitS"></span></div>
+  <div id="tmg"></div>
   <div id="call"></div>
   <button id="toBtn">Pedir tempo</button>
   <div id="msg"><b id="msgB"></b><span id="msgS"></span></div>
@@ -90,6 +91,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
  #sb{font-size:16px}#sb .pts{font-size:20px}#sub{top:calc(40px + env(safe-area-inset-top));font-size:13px}#call{top:calc(64px + env(safe-area-inset-top));font-size:19px}#mode{font-size:15px;top:-30px}
 }
 body.menu #ctrlui,body.menu .hudtop{display:none}
+#tmg{position:absolute;top:calc(128px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:12px;font-weight:900;font-size:14px;letter-spacing:.12em;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3;white-space:nowrap}#tmg.show{opacity:1;animation:tmgp .3s ease-out}@keyframes tmgp{from{transform:translateX(-50%) scale(1.35)}to{transform:translateX(-50%) scale(1)}}
 #hit{position:absolute;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) scale(.9);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;z-index:3}
 #hit.show{opacity:1;transform:translateX(-50%) scale(1)}
 #hit b{display:block;font-size:clamp(26px,4.6vw,40px);font-weight:900;letter-spacing:.05em;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.6);line-height:1.05}
@@ -288,6 +290,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
       <div class="opt"><span>Bola</span><div class="chips" data-k="ball"><button data-v="branca">Branca e preta</button><button data-v="laranja">Laranja e preta</button><button data-v="rosa">Rosa e azul</button><button data-v="verde">Verde e preta</button><button data-v="rosabranca">Rosa e branca</button><button data-v="vermelha">Vermelha e branca</button></div></div>
       <div class="opt"><span>Comandos</span><div class="chips" data-k="cmd"><button data-v="assist">Assistido (o atleta adapta a parte do corpo)</button><button data-v="manual">Manual (vale o que você apertou)</button></div></div>
       <div class="opt"><span>Ajuda de posicionamento</span><div class="chips" data-k="assist"><button data-v="1">Ligada</button><button data-v="0">Desligada</button></div></div>
+      <div class="opt"><span>Vibração no toque</span><div class="chips" data-k="vib"><button data-v="1">Ligada</button><button data-v="0">Desligada</button></div></div>
       <div class="opt"><span>Sobre o jogo</span><div class="chips"><button id="credBtn" type="button">Créditos</button></div></div>
     </div>
     <div class="help">
@@ -549,7 +552,7 @@ if(typeof THREE==='undefined'){$('err').style.display='grid';throw new Error('th
 const G=8.6,NET_H=2.2,HX=9,HZ=4.5,BR=0.11,JK=1;
 // tim = erro de tempo do bloqueio da CPU (s) · a2 = chance de atacar de 2ª · fin = chance de finta (pingo de shark, pingo de peito, porrada)
 const DIFF={facil:{spd:3.6,err:1.75,blk:.1,shk:.3,read:.38,leave:.55,tim:.17,a2:.03,fin:.08},normal:{spd:4.2,err:1.15,blk:.22,shk:.55,read:.22,leave:.8,tim:.09,a2:.08,fin:.18},dificil:{spd:4.9,err:.72,blk:.36,shk:.75,read:.1,leave:.92,tim:.04,a2:.14,fin:.28}};
-const cfg={diff:'normal',pts:18,assist:true,team:'solo',periodo:'dia',clima:'sol',arena:'ftv'};
+const cfg={diff:'normal',pts:18,assist:true,team:'solo',periodo:'dia',clima:'sol',arena:'ftv',vib:'1'};
 try{const s=JSON.parse(localStorage.getItem('ftv-cfg')||'null');if(s)Object.assign(cfg,s)}catch(e){}
 const D=()=>DIFF[cfg.diff]||DIFF.normal;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -561,7 +564,7 @@ const sideS=t=>t===0?-1:1;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('err').style.display='grid';throw e}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(36,1,.1,600);
@@ -1041,10 +1044,11 @@ function doHit(p,act,variant,power,aimZ,combo){
   const rk=mvDone&&mv.anim&&p.rig&&p.rig.acts[mv.anim]?mv.anim:mvDone&&mv.sh==='pingo'&&!own&&(part==='chapa'||part==='coxa')?'pingo':mvDone&&mv.sh==='lob'&&!own&&(part==='chapa'||part==='coxa')?'lobby':hitAnim(p,act,part,variant,combo,serve,own);snapBall(p,part,f);
   if(rk&&p.pre!==rk&&!(p.pre&&p.pre.slice(0,4)===rk.slice(0,4)))playOne(p,rk,rk==='bicicleta'?1.45:rk==='saque'?1.0:.75);p.pre=null;
   sfxHit(spd?Math.min(1,spd/26):.3);
+  if(T===0&&p===ctrl&&!serve)buzz(['shark','aguia','bicicleta'].includes(part)?45:14);else if(T===0&&p===ctrl&&serve)buzz(12);
   const label=mvDone?name:part==='peixinho'?name+' no peixinho':(part&&!['shark','saque','bicicleta','finta','aguia'].includes(part)&&name!=='Ataque de ombro'&&name!=='Cabeçada'&&!name.startsWith('Sem')&&!name.startsWith('Toque'))?`${name} de ${part}`:name;
   const big=['shark','bicicleta','aguia','finta'].includes(part)||(mvDone&&(mv.sh==='ganso'||mv.sh==='balanc'));
   {const W={chapa:'CHAPA',coxa:'COXA',peito:'PEITO',ombro:'OMBRO','cabeça':'CABECEIO',shark:'SHARK',finta:'PINGO DE SHARK',bicicleta:'BICICLETA',aguia:'VOO DA ÁGUIA',peixinho:'PEIXINHO',saque:'SAQUE'}[part]||label.toUpperCase();
-    hitCall(W,(label.toUpperCase()===W?'':label)+(PERF?(label.toUpperCase()===W?'':' · ')+'TIMING PERFEITO':''),1.3,big||PERF?'#ffd23f':null)}PERF=false;
+    hitCall(W,(label.toUpperCase()===W?'':label)+'',1.3,big||PERF?'#ffd23f':null)}PERF=false;
   if(big){REP.hl=true;slowT=.5;fovKick=1;shout(part==='shark'?'Shark!':part==='bicicleta'?'Bicicleta!':part==='aguia'?'Voo da águia!':'Que finta!')}
   if(serve){}else if(!own&&spd)ball.spin=(Math.random()-.5)*2.6*(part==='chapa'||part==='shark'?1:.5);else ball.spin=0;
   onTraj();
@@ -1062,7 +1066,13 @@ function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=tru
 function fault(w,why){point(w,why)}
 // comemoração própria de cada atleta (quando ele faz o ponto)
 const CELEB={titio:'titio_cel'},LONGC=new Set(['grito','joelho','titio_cel']);
+// tempo do toque: aparece embaixo do nome do golpe (perfeito, bom, cedo, muito cedo ou atrasado)
+const TMG=[['PERFEITO','linear-gradient(90deg,#ffd23f,#ffb300)','#2a1800'],['BOM','#22a35a','#fff'],['CEDO','#2d6fd9','#fff'],['MUITO CEDO','#4a5a6e','#fff'],['ATRASADO','#d93a2b','#fff']];
+function showTiming(k){const e=$('tmg'),t=TMG[k];e.textContent=t[0];e.style.background=t[1];e.style.color=t[2];e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1100);if(k===0)buzz(22)}
+// vibração (Android): tremidinho no toque, mais forte no shark e no bloqueio
+function buzz(ms){if(cfg.vib==='0'||!navigator.vibrate)return;try{navigator.vibrate(ms)}catch(_){}}
 function point(w,why){
+  if(w===1&&queued&&now-queued.t<.4&&lastTeam===1)showTiming(4);
   if(state!=='rally')return;
   input.pkeep=false;input.plt=-1e9;
   if(TR){state='point';stateT=0;ball.live=false;ball.v.multiplyScalar(.35);ball.v.y=Math.abs(ball.v.y)*.3+1.2;queued=null;trEv({t:'pt',w,why});return}
@@ -1208,7 +1218,7 @@ function checkContacts(){
     if(!dv&&!sh){const tt=lastTeam===T?touches[T]:0,a=(T===0&&p===ctrl&&queued)?queued.act:(tt===0?'recepcao':tt===1?'levantada':'ataque');const wantH=contactH(p,a);const away=(ball.p.x-p.x)*ball.v.x+(ball.p.z-p.z)*ball.v.z>0;if(ball.p.y>p.y+wantH&&!(away&&hd>reach*.85))continue}
     if(T===1||p!==ctrl){if(!p.leave)aiHit(p)}
     else if(dv)doHit(p,'consertar','tap',.6,0);
-    else if(queued){const dq=now-queued.t;PERF=dq<.28;ERRM=PERF?.4:dq>1?1.2:1;TGT=queued.tgt;MVQ=(queued.mvG&&!p.jumping?queued.mvG:queued.mv)||null;doHit(p,queued.act,queued.variant,queued.power,queued.aimZ,queued.combo)}
+    else if(queued){const dq=now-queued.t;PERF=dq<.28;ERRM=PERF?.4:dq<.6?.75:dq>1?1.2:1;if(T===0&&p===ctrl)showTiming(PERF?0:dq<.6?1:dq<1?2:3);TGT=queued.tgt;MVQ=(queued.mvG&&!p.jumping?queued.mvG:queued.mv)||null;doHit(p,queued.act,queued.variant,queued.power,queued.aimZ,queued.combo)}
     else if(charging&&ball.p.y<lo+.5)release();
   }
 }
@@ -1912,7 +1922,7 @@ function blockSpot(){if(state!=='rally'||mode()!=='defesa')return false;
   if(!(recv===1||(lastTeam===1&&ball.p.x>-.9&&ball.v.x<0)))return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
 // bloqueio na hora do toque (não espera soltar o botão); se o pulo de cabeça acabou de sair, vira bloqueio de shark
 let BARM=null;
-function blockNow(shark,bv,go){const c=charging;if(c){charging=null;c.el.classList.remove('on');delete c.el.dataset.dir}if(!ctrl||state!=='rally')return;
+function blockNow(shark,bv,go){buzz(30);const c=charging;if(c){charging=null;c.el.classList.remove('on');delete c.el.dataset.dir}if(!ctrl||state!=='rally')return;
   // quem bloqueia é o jogador da dupla mais perto da rede; se estiver até 3,5 m, ele dá o passo até a rede no pulo
   const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
   if(b.jumping){if(shark&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.6){b.jumpKind='blockShark';b.anim={type:'blockShark',t:0,dur:.6};b.vy+=.4;{const q=b.rig&&b.rig.acts.shark_real?'shark_real':'shark_queda';if(b.rig&&b.rig.acts[q])playOne(b,q,2.1,Math.max(0,CT[q]-.4))}}return}
@@ -2130,6 +2140,11 @@ let BASEFOV=36;function setFov(f){f*=1-.1*Math.sin(Math.PI*Math.min(1,fovKick));
 addEventListener('resize',resize);resize();
 
 const dm=new THREE.Object3D();
+// sombra de contato embaixo de cada atleta (escurece o pé na areia e diminui quando ele pula)
+const blobT=ctex(64,64,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.6,'rgba(0,0,0,.22)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+const blobG=new THREE.PlaneGeometry(1.3,1.3);blobG.rotateX(-Math.PI/2);
+function updBlobs(){for(const p of all){if(!p.blob){p.blob=new THREE.Mesh(blobG,new THREE.MeshBasicMaterial({map:blobT,transparent:true,depthWrite:false}));p.blob.renderOrder=1;scene.add(p.blob)}
+  const h=Math.max(0,p.y),k=1/(1+h*1.2);p.blob.visible=p.m&&p.m.g?p.m.g.visible:true;p.blob.position.set(p.x,.025,p.z);p.blob.scale.setScalar(k);p.blob.material.opacity=k}}
 function updCrowd(t){const amp=cheer>0?.28:.025;for(let i=0;i<crowdBase.length;i++){const c=crowdBase[i];dm.position.set(c[0],c[1]+Math.max(0,Math.sin(t*(cheer>0?9:2)+c[3]))*amp,c[2]);dm.updateMatrix();crowd.setMatrixAt(i,dm.matrix)}crowd.instanceMatrix.needsUpdate=true}
 
 function update(dt){
@@ -2169,7 +2184,7 @@ function loop(t){
     // transição suave entre câmeras (ex.: sai da câmera do saque para a do jogo)
     const kk=CAMI?1:Math.min(1,dt*2.2);CAMI=false;camP.x+=(P[0]-camP.x)*kk;camP.y+=(P[1]-camP.y)*kk;camP.z+=(P[2]-camP.z)*kk;camL.x+=(L[0]-camL.x)*kk;camL.y+=(L[1]-camL.y)*kk;camL.z+=(L[2]-camL.z)*kk;
     cam.position.copy(camP);cam.lookAt(camL)}
-  updCrowd(tt);updHud(dt);
+  updCrowd(tt);updHud(dt);updBlobs();
   renderer.render(scene,cam);
 }
 idlePlace();updScore();loadRig();try{document.fonts.ready.then(()=>{repaintBrand()});document.fonts.load('800 40px "Barlow Condensed"').then(repaintBrand)}catch(_){}requestAnimationFrame(loop);
