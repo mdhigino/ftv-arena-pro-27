@@ -791,7 +791,7 @@ const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 function onTraj(){
   pred=predict();const R=pred.x<0?0:1;recv=R;
   if(BARM){const a=BARM;if(now>a.until||lastTeam===0||state!=='rally')BARM=null;else if(lastTeam===1&&R===0){BARM=null;blockNow(a.shark,a.bv,true)}}
-  for(const pl of all){pl.pre=null;pl.planFinta=false;pl.leave=false;pl.planShark=false;pl.rr=Math.random();pl.react=now+(pl.team===1?D().read:.04)}
+  for(const pl of all){pl.pre=null;pl.appr=false;pl.planFinta=false;pl.leave=false;pl.planShark=false;pl.rr=Math.random();pl.react=now+(pl.team===1?D().read:.04)}
   const tm=teams[R];
   if(lastTeam===R&&lastP)next[R]=mate(lastP);
   else{next[R]=dist(tm[0],pred)<=dist(tm[1],pred)?tm[0]:tm[1];
@@ -951,9 +951,9 @@ function doHit(p,act,variant,power,aimZ,combo){
   if(!own&&!serve&&pred){const d0=D();for(const q of teams[1-T]){const d=Math.hypot(q.x-pred.lx,q.z-pred.lz);q.react=now+d0.read+(d>3.5?.3:d>2?.15:0)+(part==='cabeça'?.1:0)+(variant==='back'||variant==='up'?.12:0)+(mvDone&&(mv.sh==='ganso'||mv.sh==='balanc')?.4:0)+(part==='finta'?.35:0)}}
 }
 function startDive(p,ox,oz){if(p.diving>0||p.stun>0||p.jumping)return;const tx=ox!==undefined?ox:pred&&recv===p.team?pred.x:ball.p.x,tz=oz!==undefined?oz:pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
-function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*JK*(p.at?Math.sqrt(p.at.salto):1);p.jv=p.vy;p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'){// bloqueio de shark: mesmo movimento do shark de ataque
+function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*JK*(p.at?Math.sqrt(p.at.salto):1);p.jv=p.vy;p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=1.15;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'){// bloqueio de shark: mesmo movimento do shark de ataque
     const s=sideS(p.team);p.landStun=.95;p.face=Math.atan2(-s,0);const q=p.rig&&p.rig.acts.shark_real?'shark_real':'shark_queda';
-    if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,'shark',1.6,Math.max(0,CT.shark-.32));p.fallAt=now+.4}}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
+    if(p.rig&&p.rig.acts[q])playOne(p,q,2.3,Math.max(0,CT[q]-.32));else{playOne(p,'shark',1.6,Math.max(0,CT.shark-.32));p.fallAt=now+.4}}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
 
 /* ---------- ponto / saque ---------- */
 function fault(w,why){point(w,why)}
@@ -1214,6 +1214,8 @@ function updPlayer(p,dt){
   if(!p.jumping&&ball.live&&p===next[T]){
     const want=p.planShark||(p===ctrl&&userShark());
     if(want&&Math.abs(p.x)<3.8){const tc=solveT(ball.p.y,ball.v.y,2.5);
+      // corrida de aproximação: dois passos rápidos antes de pular para o shark
+      if(tc>=.34&&tc<.62&&!p.appr&&p.rig&&p.rig.acts.shark_entrada&&!p.leave){p.appr=true;playOne(p,'shark_entrada',.5,0)}
       if(tc>0&&tc<.34){const bx=ball.p.x+ball.v.x*tc,bz=ball.p.z+ball.v.z*tc;if(Math.hypot(bx-p.x,bz-p.z)<(p===ctrl?1.9:1.5))jump(p,4.2,'shark')}
       else if(p===ctrl&&ball.v.y<0&&ball.p.y>1.75&&ball.p.y<2.5&&Math.hypot(ball.p.x-p.x,ball.p.z-p.z)<1.6)jump(p,3.6,'shark')}
   }
@@ -1299,7 +1301,7 @@ function pose(p,dt){
 /* ---------- atletas 3D (Mixamo) ---------- */
 const RIG={ok:false,clipsJSON:null};
 const HIPS_REF=194.67,FLAT=new Set(['pulo','cabeca','bloq_cabeca','bloq_shark','finta','bloq_cabeca_M','bloq_shark_M','finta_M']),LOOPS=new Set(['parado','paradoA','correr','lateral_esq','lateral_dir','recuo']);
-const CT={chapa:.57,peito:.85,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.53,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:.88,pulo:.87,peixinho:.75,ombro:.88,ombro_atk:.36,pingo:.55,lobby:.55,rasante:.55,finta:.18,bloq_cabeca:.42,bloq_shark:.42,reflexo:.18,aguia:.35,shark_queda:.4,sharkB_queda:.45,shark_real:.38,saque:.85};CT.chute=.85;CT.perna=.2;
+const CT={chapa:.35,peito:.45,cabeca:1.17,cabeca2:.35,coxa_dir:.27,coxa_esq:.27,cabecada:1.17,chute:.55,shark:.4,sharkB:.45,bicicleta:.88,pulo:.87,peixinho:.75,ombro:.5,ombro_atk:.36,pingo:.55,lobby:.55,rasante:.55,finta:.18,bloq_cabeca:.42,bloq_shark:.42,reflexo:.18,aguia:.35,shark_queda:.4,sharkB_queda:.45,shark_real:.38,saque:.85};CT.chute=.85;CT.perna=.2;
 function prepChar(gltf){
   const root=gltf.scene;root.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(root),h=bb.max.y-bb.min.y;
@@ -1361,7 +1363,7 @@ function rigUpdate(p,dt,sp){
 }
 // carrega as animações uma vez e cada atleta só quando ele é escolhido (economiza dados no celular)
 const CH={},LOADP={};let ANIMP=null;
-function fixClips(j){if(j.parado2){j.paradoA=j.parado;j.parado=j.parado2}if(j.shark1)j.shark=j.shark1;if(j.shark2)j.sharkB=j.shark2;else j.sharkB=j.shark;if(j.shark1_M)j.shark_M=j.shark1_M;if(j.shark2_M)j.sharkB_M=j.shark2_M;if(!j.cabecada)j.cabecada=j.cabeca;if(!j.cabeca2)j.cabeca2=j.cabeca;if(!j.coxa_dir)j.coxa_dir=j.chapa;if(!j.coxa_esq)j.coxa_esq=j.chapa;return j}
+function fixClips(j){if(j.parado2){j.paradoA=j.parado;j.parado=j.parado2}if(j.pronto){j.parado=j.pronto;j.paradoA=j.pronto2||j.pronto}if(j.shark1)j.shark=j.shark1;if(j.shark2)j.sharkB=j.shark2;else j.sharkB=j.shark;if(j.shark1_M)j.shark_M=j.shark1_M;if(j.shark2_M)j.sharkB_M=j.shark2_M;if(!j.cabecada)j.cabecada=j.cabeca;if(!j.cabeca2)j.cabeca2=j.cabeca;if(!j.coxa_dir)j.coxa_dir=j.chapa;if(!j.coxa_esq)j.coxa_esq=j.chapa;return j}
 function loadChar(id){
   if(CH[id])return Promise.resolve(CH[id]);if(LOADP[id])return LOADP[id];
   const gl=new THREE.GLTFLoader();
