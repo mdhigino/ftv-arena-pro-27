@@ -185,6 +185,10 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 .tile:active .ic{transform:translateY(3px)}.tile .ic svg{width:42%;height:auto}.tile .tl{font-weight:800;font-size:16px}.tile:disabled{opacity:.6}
 .c1{background:linear-gradient(160deg,#4fe3d0,#13a6a0)}.c2{background:linear-gradient(160deg,#c6f04a,#5ea81a)}.c3{background:linear-gradient(160deg,#ff5fa8,#c2187a)}.c4{background:linear-gradient(160deg,#b98cff,#6a3ad1)}
 .hld{margin:0;text-align:center;font-size:13px;opacity:.8;min-height:16px}
+#credv{z-index:7}#credv .cbox{width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;background:rgba(8,26,46,.97);border-radius:16px;overflow:hidden}
+#credv header{display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.12)}#credv header h2{margin:0;flex:1;color:var(--y);font-size:24px}
+#credv .x{width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:800}
+#credv .cred{overflow:auto;padding:8px 18px 16px;color:#fff;font-size:14px;line-height:1.45}#credv h3{color:var(--y);margin:14px 0 4px;font-size:16px}#credv ul{margin:4px 0;padding-left:18px}#credv a{color:#7fd0ff}#credv .sm{opacity:.75;font-size:12.5px}
 #setv{z-index:6}#setv .cbox{width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;background:rgba(8,26,46,.97);border-radius:16px;overflow:hidden}
 #setv header{display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.12)}#setv header h2{margin:0;flex:1;color:var(--y);font-size:24px}
 #setv .x{width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:800}
@@ -229,6 +233,26 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
     <p class="hld" id="hLoad"></p>
   </div>
 </div>
+<div id="credv" class="ov"><div class="cbox"><header><h2>Créditos</h2><button class="x" id="credX" aria-label="Fechar">✕</button></header><div class="cred">
+  <p><b>FTV Arena Pro 27</b> é um jogo feito por fãs, para jogar com os amigos. Os atletas são personagens com apelidos inspirados no futevôlei.</p>
+  <h3>Roupas dos atletas</h3>
+  <ul>
+    <li><b>Regata</b> (Tank Top 01): Mindfront (Suécia) · licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+    <li><b>Regata larga</b> (Male Tankshirt 1): Elvaerwyn · licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a></li>
+    <li><b>Camisa manga curta</b> (Male Logo T-shirt 1): Elvaerwyn · licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+    <li><b>Short</b> (Swimwear Micro Shorts): Elvaerwyn · licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a></li>
+    <li>Outras peças usadas na criação dos atletas: Male Athletic Tank 1 e Male Muscle Shirt 1 (Elvaerwyn, CC BY), Short-tail Camo Tee (DredNicolson, CC BY) e Sleeveless Shirt (punkduck, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>).</li>
+  </ul>
+  <p class="sm">As roupas foram ajustadas aos corpos dos atletas (recortes, cores e encaixe). As peças vêm da comunidade <a href="http://www.makehuman.org/" target="_blank" rel="noopener">MakeHuman</a>.</p>
+  <h3>Atletas</h3>
+  <ul>
+    <li>Corpos, pele, cabelos, olhos e sobrancelhas: <a href="http://www.makehuman.org/" target="_blank" rel="noopener">MakeHuman</a> (system assets, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>), montados com o MPFB no Blender.</li>
+  </ul>
+  <h3>Tecnologia</h3>
+  <ul>
+    <li>Gráficos 3D: <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> (licença MIT).</li>
+  </ul>
+</div></div></div>
 <div id="setv" class="ov"><div class="cbox"><header><h2>Ajustes</h2><button class="x" id="setX" aria-label="Fechar">✕</button></header><div class="sbody"><div>
       <div class="opt"><span>Modo</span><div class="chips" data-k="team"><button data-v="solo">Sozinho (controlo os dois)</button><button data-v="cpu">Com parceiro CPU</button></div></div>
       <div class="opt"><span>Dificuldade</span><div class="chips" data-k="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div>
@@ -236,6 +260,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
       <div class="opt"><span>Bola</span><div class="chips" data-k="ball"><button data-v="branca">Branca e preta</button><button data-v="verde">Verde e preta</button></div></div>
       <div class="opt"><span>Comandos</span><div class="chips" data-k="cmd"><button data-v="assist">Assistido (o atleta adapta a parte do corpo)</button><button data-v="manual">Manual (vale o que você apertou)</button></div></div>
       <div class="opt"><span>Ajuda de posicionamento</span><div class="chips" data-k="assist"><button data-v="1">Ligada</button><button data-v="0">Desligada</button></div></div>
+      <div class="opt"><span>Sobre o jogo</span><div class="chips"><button id="credBtn" type="button">Créditos</button></div></div>
     </div>
     <div class="help">
       <h2>Como jogar</h2>
@@ -431,8 +456,10 @@ body.pularE #bA{position:fixed;right:auto!important;left:calc(max(4vw,16px) + 22
 const $=id=>document.getElementById(id);
 const GAME_NAME='FTV Arena Pro 27'; // nome do jogo: troque aqui
 if(typeof THREE==='undefined'){$('err').style.display='grid';throw new Error('three')}
-const G=8.6,NET_H=2.2,HX=9,HZ=4.5,BR=0.14;
-const DIFF={facil:{spd:3.6,err:1.75,blk:.1,shk:.3,read:.38,leave:.55},normal:{spd:4.2,err:1.15,blk:.22,shk:.55,read:.22,leave:.8},dificil:{spd:4.9,err:.72,blk:.36,shk:.75,read:.1,leave:.92}};
+// bola: tamanho de bola de futevôlei (raio 11 cm) e um pouco mais pesada (cai mais rápido)
+const G=9.3,NET_H=2.2,HX=9,HZ=4.5,BR=0.11,JK=Math.sqrt(9.3/8.6);
+// tim = erro de tempo do bloqueio da CPU (s) · a2 = chance de atacar de 2ª · fin = chance de finta (pingo de shark, pingo de peito, porrada)
+const DIFF={facil:{spd:3.6,err:1.75,blk:.1,shk:.3,read:.38,leave:.55,tim:.17,a2:.03,fin:.08},normal:{spd:4.2,err:1.15,blk:.22,shk:.55,read:.22,leave:.8,tim:.09,a2:.08,fin:.18},dificil:{spd:4.9,err:.72,blk:.36,shk:.75,read:.1,leave:.92,tim:.04,a2:.14,fin:.28}};
 const cfg={diff:'normal',pts:18,assist:true,team:'solo'};
 try{const s=JSON.parse(localStorage.getItem('ftv-cfg')||'null');if(s)Object.assign(cfg,s)}catch(e){}
 const D=()=>DIFF[cfg.diff]||DIFF.normal;
@@ -673,7 +700,7 @@ function onTraj(){
   if(R===1&&lastTeam===0&&ball.p.x<0&&ball.v.x>0){
     const tn=(0-ball.p.x)/ball.v.x,yn=ball.p.y+ball.v.y*tn-.5*G*tn*tn,zn=ball.p.z+ball.v.z*tn;
     const b=Math.abs(tm[0].x)<=Math.abs(tm[1].x)?tm[0]:tm[1];
-    if(Math.abs(b.x)<2.2&&yn>NET_H+.1&&yn<2.9&&Math.abs(zn-b.z)<1.6&&Math.random()<D().blk){b.blockAt=now+Math.max(.02,tn-.28);b.blockZ=zn}
+    if(Math.abs(b.x)<2.2&&yn>NET_H+.1&&yn<2.9&&Math.abs(zn-b.z)<1.6&&Math.random()<D().blk){b.blockAt=now+Math.max(.02,tn-.28+gauss()*D().tim);b.blockZ=zn;b.blockShk=Math.random()<(b.at.esp==='shark'?.6:b.at.estilo==='agressivo'?.4:.25)}
   }
 }
 
@@ -720,7 +747,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   }
   const h=ball.p.y-p.y,f=ball.p.clone(),mt=mate(p),ai=(T===1?D().err:1)*p.at.prec;
   let part=p.diving>0?'peixinho':h<.45?'chapa':h<.85?'coxa':h<1.3?'peito':h<1.6?'ombro':'cabeça';
-  const em0=ERRM||1,mv=(T===0&&p===ctrl&&!serve&&p.diving<=0)?MVQ:null;MVQ=null;
+  const em0=ERRM||1,mv=(T===0&&p===ctrl&&!serve&&p.diving<=0)?MVQ:(T===1&&!serve&&p.diving<=0?CPUMV:null);if(T===0)MVQ=null;CPUMV=null;
   let err=ERR[part]*(ERRM||1),to,apex=null,spd=null,name='',own=false,mvDone=false;ERRM=1;HITID++;
   if(mv&&mv.k!=='block'&&mv.k!=='save'){
     mvDone=true;
@@ -729,10 +756,10 @@ function doHit(p,act,variant,power,aimZ,combo){
     if(mv.auto)pp=partOf(h);
     else if(pp==='shark'||pp==='finta'){if(!(p.jumpKind==='shark'&&h>1.2))pp=partOf(h)}
     else if(pp==='bicicleta'){if(h<1.2)pp=partOf(h)}
-    else if(pp!=='aguia'&&PH[pp]!==undefined){const mis=Math.abs(h-PH[pp]);if(mis>.45){if(cfg.cmd==='manual')err=-1;else pp=partOf(h)}}
+    else if(pp!=='aguia'&&PH[pp]!==undefined){const mis=Math.abs(h-PH[pp]);if(mis>.45){if(cfg.cmd==='manual'&&T===0)err=-1;else pp=partOf(h)}}
     const mis=err===-1?Math.abs(h-PH[mv.part]):0;part=pp;err=(ERR[part]||.5)*em0+mis*1.4;
-    let tx,tz;const tg=TGT;TGT=null;
-    if(tg){tx=tg.x;tz=tg.z}else{const b=mvBase(mv);tx=b.x;tz=b.z}
+    let tx,tz;const tg=T===0?TGT:null;if(T===0)TGT=null;
+    if(tg){tx=tg.x;tz=tg.z}else if(T===1){const b=mvBase(mv);tx=-b.x;tz=mv.sh==='pingo'?clamp(p.z+rnd(-2.2,2.2),-3.8,3.8):bestAim(teams[0])}else{const b=mvBase(mv);tx=b.x;tz=b.z}
     own=tx*s>0;name=mv.n;
     if(!mv.auto&&part!==mv.part&&!['aguia'].includes(mv.part))name=mv.n+' (saiu de '+part+')';
     if(own){
@@ -821,7 +848,7 @@ function doHit(p,act,variant,power,aimZ,combo){
   if(!own&&!serve&&pred){const d0=D();for(const q of teams[1-T]){const d=Math.hypot(q.x-pred.lx,q.z-pred.lz);q.react=now+d0.read+(d>3.5?.3:d>2?.15:0)+(part==='cabeça'?.1:0)+(variant==='back'||variant==='up'?.12:0)+(mvDone&&(mv.sh==='ganso'||mv.sh==='balanc')?.4:0)+(part==='finta'?.35:0)}}
 }
 function startDive(p,ox,oz){if(p.diving>0||p.stun>0||p.jumping)return;const tx=ox!==undefined?ox:pred&&recv===p.team?pred.x:ball.p.x,tz=oz!==undefined?oz:pred&&recv===p.team?pred.z:ball.p.z;let dx=tx-p.x,dz=tz-p.z;const d=Math.hypot(dx,dz)||1;p.diving=.75;playOne(p,'peixinho',1.25,.35);p.vx=dx/d*7.6;p.vz=dz/d*7.6;p.face=Math.atan2(dx,dz);call('Se jogou!')}
-function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*(p.at?Math.sqrt(p.at.salto):1);p.jv=p.vy;p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'){// bloqueio de shark: mesmo movimento do shark de ataque
+function jump(p,vy,kind){if(p.jumping||p.diving>0||p.stun>0)return;p.jumping=true;p.jumpT=now;p.stam=Math.max(0,(p.stam??1)-(p.at&&p.at.fis==='resistente'?.02:.045));p.vy=vy*JK*(p.at?Math.sqrt(p.at.salto):1);p.jv=p.vy;p.jumpKind=kind;if(kind==='head'){p.face=Math.atan2(-sideS(p.team),0);playOne(p,'cabecada',.85,CT.cabecada-.32)}else if(kind==='shark'){const s=sideS(p.team),nm=Math.random()<.5?'shark':'sharkB';p.landStun=.95;p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);const q=p.rig&&p.rig.acts.shark_real?'shark_real':nm==='shark'?'shark_queda':'sharkB_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,nm,1.6,Math.max(0,CT[nm]-.32));p.fallAt=now+.4}}else if(kind==='blockHead'&&p.rig&&p.rig.acts.bloq_cabeca)playOne(p,'bloq_cabeca',1.1,.05);else if(kind==='blockShark'){// bloqueio de shark: mesmo movimento do shark de ataque
     const s=sideS(p.team);p.landStun=.95;p.face=Math.atan2(-s,0);const q=p.rig&&p.rig.acts.shark_real?'shark_real':'shark_queda';
     if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.32));else{playOne(p,'shark',1.6,Math.max(0,CT.shark-.32));p.fallAt=now+.4}}else playOne(p,'pulo',.95,.43);if(kind.startsWith('block'))p.anim={type:kind,t:0,dur:.6}}
 
@@ -995,7 +1022,9 @@ const WANT={recepcao:[.3,.7,1.1,1.1],levantada:[1.1,1.15,1.45,1.8],ataque:[.35,.
 function aiHit(p){
   const T=p.team,t=lastTeam===T?touches[T]:0;
   if(t===0)doHit(p,'recepcao',Math.random()<.75?'up':'down',rnd(.4,.6),0);
+  else if(t===1&&!(TR)&&Math.abs(p.x)<3&&ball.p.y-p.y>1.5&&Math.random()<D().a2+(p.at.estilo==='agressivo'?.05:0)){CPUMV=cpuMove(p);doHit(p,'ataque','fwd',rnd(.55,.9),0)}
   else if(t===1)doHit(p,'levantada','up',rnd(.4,.6),0);
+  else if(!(TR&&TR.atk)&&p.at){CPUMV=cpuMove(p);doHit(p,'ataque','fwd',rnd(.5,.96),0)}
   else{
     let v='tap',combo=null;
     if(p.jumpKind==='shark'){v='down';if(p.planFinta&&!(TR&&TR.atk))combo='finta'}
@@ -1006,6 +1035,15 @@ function aiHit(p){
     doHit(p,'ataque',v,TR&&TR.atk?rnd(.75,.95):rnd(.5,.96),TR&&TR.atk&&TR.d==='defesa'?clamp(ctrl.z,-3.5,3.5):bestAim(teams[1-T]),TR&&TR.atk?null:combo);
   }
 }
+// a CPU escolhe as mesmas jogadas do jogador (tabela MVT.ataque), conforme a altura da bola, o estilo e a dificuldade
+let CPUMV=null;
+function cpuMove(p){const A=MVT.ataque,h=ball.p.y-p.y,st=p.at.estilo,es=p.at.esp,fin=D().fin,pick=W=>{let r=Math.random()*W.reduce((a,w)=>a+w[1],0);for(const [m,w] of W){if((r-=w)<=0)return m}return W[0][0]};
+  if(p.jumpKind==='shark'){if(p.planFinta||Math.random()<fin*.5)return A.chute.j.back;return Math.random()<.35+fin*.5?A.chute.j.fwd:A.chute.n.up}
+  if(es==='aguia'&&h<1.3&&Math.random()<.3)return A.chute.j.down;
+  const pg=st==='pingo'||es==='pingo'?2.2:1,ag=st==='agressivo'?1.8:1,tc=st==='tecnico'?1.5:1;
+  if(h>=1.6)return pick([[A.passe.n.fwd,3*ag],[A.passe.n.up,1.6*tc],[A.passe.n.back,1.4*pg]]);
+  if(h>=.85)return pick([[A.lanc.n.fwd,2*ag],[A.lanc.n.up,1.4],[A.lanc.j.back,(fin*6+.4)*pg]]);
+  return pick([[A.chute.n.fwd,3],[A.passe.n.back,.3*pg]])}
 function bestAim(opp){let best=0,bs=-1;for(const z of [-3.3,-1.6,0,1.6,3.3]){const sc=Math.min(...opp.map(o=>Math.abs(o.z-z)))+Math.random()*1.2;if(sc>bs){bs=sc;best=z}}return best}
 
 /* ---------- movimento ---------- */
@@ -1065,7 +1103,7 @@ function updPlayer(p,dt){
   if(p.celeb&&now>=p.celeb.at&&!p.jumping&&p.stun<=0&&!p.fallAt){if(state==='point')playOne(p,p.celeb.nm,LONGC.has(p.celeb.nm)?2.3:1.3,p.celeb.from);p.celeb=null}
   if(p.fallAt&&now>=p.fallAt){p.fallAt=0;if(p.jumpKind==='shark'){playOne(p,'bicicleta',1.55,1.0);addMark('bm',p.x+sideS(T)*.6,p.z,p.face,1.2,2.6)}}
   if(p.getUp&&now>=p.getUp){p.getUp=0;playOne(p,'levantando',.7,1.1,1.6)}
-  if(p.blockAt&&now>=p.blockAt){p.blockAt=0;jump(p,3.7,'blockHead')}
+  if(p.blockAt&&now>=p.blockAt){p.blockAt=0;jump(p,p.blockShk?3.9:3.7,p.blockShk?'blockShark':'blockHead')}
   if(!p.jumping&&p.diving<=0&&p.stun<=0&&ball.live&&state==='rally'&&p===next[T]&&!p.leave)anticipate(p,dt);
   if(!p.jumping&&p.diving<=0&&p.stun<=0&&ball.live&&state==='rally'&&p===next[T]&&!p.leave&&!p.planShark){
     const tt=lastTeam===T?touches[T]:0,user=T===0&&p===ctrl,um=user?(queued&&queued.mv?queued.mv:(charging&&charging.jmp&&performance.now()-charging.t0>120?moveOf(charging):null)):null,isAtk=user?!!(um&&(um.jk==='head'||um.jk==='chest')):tt===2&&Math.abs(p.x)<3.2;
@@ -1374,7 +1412,7 @@ function setEnd(w){if(!MATCH)return true;MATCH.sets.push([score[0],score[1]]);MA
 function campOver(w){if(!MATCH||!MATCH.camp||!CAMP)return;const m=cM(MATCH.camp);if(!m||m.res)return;const meA=m.a===CAMP.me,sets=MATCH.sets.length?MATCH.sets:[[score[0],score[1]]];
   m.res={w:(w===0)===meA?0:1,sets:sets.map(x=>meA?[x[0],x[1]]:[x[1],x[0]])};campStep();$('again').textContent='Ver campeonato'}
 $('campBtn').onclick=()=>{ensureAudio();openCamp()};
-$('setBtn').onclick=()=>$('setv').classList.add('show');$('setX').onclick=()=>{$('setv').classList.remove('show');homeInfo()};
+$('setBtn').onclick=()=>$('setv').classList.add('show');$('credBtn').onclick=e=>{e.stopPropagation();$('credv').classList.add('show')};$('credX').onclick=()=>$('credv').classList.remove('show');$('setX').onclick=()=>{$('setv').classList.remove('show');homeInfo()};
 function homeInfo(){const S=cfg.sel;try{$('hInfo').innerHTML=`${RID(S.t0[0]).nome} / ${RID(S.t0[1]).nome}<br>Set de ${cfg.pts} · ${({facil:'Fácil',normal:'Normal',dificil:'Difícil'})[cfg.diff]||''}`}catch(_){}}
 {const B=$('hBan'),D=$('hDots'),n=B.children.length;D.innerHTML='<i></i>'.repeat(n);let cur=0,last=Date.now();
   const paint=()=>{cur=Math.round(B.scrollLeft/(B.children[0].offsetWidth+14));D.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i===cur))};B.addEventListener('scroll',()=>{last=Date.now();paint()},{passive:true});paint();
