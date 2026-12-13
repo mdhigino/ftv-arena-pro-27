@@ -2158,7 +2158,7 @@ function loop(t){
   $('repBtn').style.display=REP.on?'block':'none';$('repBtn').textContent=REP.on?'■ Parar replay':'▶ Replay (R)';
   if(!ball.live&&state==='serve'){const srv=teams[serving][serverIdx[serving]],s=sideS(serving);ball.p.set(srv.x-s*.45,.24,srv.z)}
   ballM.position.copy(ball.p);ballDot.position.set(ball.p.x,.02,ball.p.z);ballDot.material.opacity=ball.p.y>.3?clamp(.5-ball.p.y*.05,.15,.5):0;{const sc=1+Math.min(1.2,ball.p.y*.08);ballDot.scale.set(sc,sc,sc)}ballM.rotation.x+=ball.v.z*dt*4;ballM.rotation.z-=ball.v.x*dt*4;
-  if(state==='menu'){setFov(BASEFOV);menuA+=dt*.12;const orb=(ARENAS[AR.id]&&ARENAS[AR.id].orb)||[19,7.5];cam.position.set(Math.sin(menuA)*orb[0],orb[1],Math.cos(menuA)*orb[0]);cam.lookAt(0,1,0)}
+  if(state==='menu'){setFov(BASEFOV);menuA+=dt*.12;const orb=(ARENAS[AR.id]&&ARENAS[AR.id].orb)||[19,7.5],an=Math.sin(menuA*1.6)*1.1;/* gira só pela frente da quadra: atrás ficam a arquibancada e a cobertura, que tampavam a visão */cam.position.set(Math.sin(an)*orb[0],orb[1],Math.cos(an)*orb[0]);cam.lookAt(0,1,0)}
   else{const k=Math.min(1,dt*2.5),cm=cfg.cam||'tv';let P,L;
     if(state==='serve'&&mode()==='saque'){
       // câmera de saque: aberta e centralizada, mostrando a quadra inteira (sacador, mira e adversários)
