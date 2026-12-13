@@ -241,7 +241,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
         <li><b>Direcional</b> move o atleta; empurrado até o fim, ele corre.</li>
         <li><b>Pé, Peito e Cabeça</b>: cada um é uma parte do corpo; a seta e o Pular escolhem a jogada (ataque ou defesa muda sozinho).</li>
         <li><b>Toque</b> = jogada normal · <b>segure</b> = força · <b>arraste</b> = variação.</li>
-        <li><b>Pular → botão</b> (em sequência ou juntos) = jogada com pulo no ataque: Pular → Cabeça ataca de cabeça, Pular → Pé ▼ é shark. Na defesa: tocar = receber, ▶ ataque de 1ª, ▲ bloqueio (Cabeça / Pé), ◀ outra recepção (ombro / coxa), Pé ▼ Defender.</li>
+        <li><b>Pular</b> pula na hora. Apertando Pé, Peito ou Cabeça com o atleta no ar, a jogada sai no pulo (se ele cair antes da bola chegar, sai no chão). Ataque: tocar = mira livre, ▶ ataque, ▲ lobby / ombro / shark, ◀ pingo / levantada, ▼ levantada. Defesa: tocar = receber, ▶ ataque de 1ª, ▲ bloqueio, ◀ ombro / coxa, Pé ▼ Defender.</li>
         <li>Segurando o botão, o direcional <b>mira</b> (verde na recepção e levantada, laranja no ataque).</li>
         <li><b>Set</b>: ganha quem fizer os pontos do set com <b>2 de vantagem</b>. Empatou no fim, segue até alguém abrir 2.</li>
       </ul>
@@ -317,13 +317,13 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
     <section data-s="basico" class="on">
       <table>
         <tr><td>Pé · Peito · Cabeça</td><td>Cada botão é uma parte do corpo. A jogada muda com a <b>seta</b> (arrastar o botão) e com o <b>Pular</b>.</td></tr>
-        <tr><td>Setas</td><td>Só mudam o <b>ataque</b>: toque = normal · <span class="k">◀</span> pingo · <span class="k">▲</span> lobby/ganso · <span class="k">▼</span> shark/balançada (com Pular). Na defesa, <span class="k">▶</span> = ataque de 1ª.</td></tr>
+        <tr><td>Setas</td><td>Ataque: <span class="k">▶</span> ataque · <span class="k">▲</span> Cabeça lobby, Peito ombro, Pé shark · <span class="k">◀</span> Cabeça pingo, Peito e Pé levantada · <span class="k">▼</span> levantada (cabeça, ombro, coxa). Só tocar = mira livre: o direcional escolhe se levanta ou ataca.</td></tr>
         
         <tr><td>Segurar</td><td>Enche a <b>barra de força</b>. Vermelho = força demais, a bola pode sair.</td></tr>
         <tr><td>Direcional segurando</td><td>Move a <b>mira</b>: <b style="color:#6dff7a">verde</b> no seu campo, <b style="color:#ff8a3d">laranja</b> no adversário. O atleta para enquanto você mira.</td></tr>
-        <tr><td>1º e 2º toque</td><td>Pé, Peito ou Cabeça = toque com aquela parte. Segurando, o direcional mira onde a bola cai. A seta não muda nada aqui.</td></tr>
-        <tr><td>3º toque</td><td>Toque = ataque normal · <span class="k">◀</span> pingo · <span class="k">▲</span> lobby (Cabeça com Pular: ganso).</td></tr>
-        <tr><td>Pular + botão</td><td>Dois jeitos: segurar o Pular e apertar o botão, <b>ou em sequência</b>: toca no Pular e logo depois (até meio segundo) aperta Pé, Peito ou Cabeça. Na rede, com o adversário atacando, o Pular sozinho já bloqueia na hora. <b>Arrastando o Pular</b>, ele também mira: dá para segurar o Pular com um dedo, arrastar para escolher onde a bola vai e apertar o outro botão com o outro dedo.</td></tr>
+        <tr><td>Com a sua dupla</td><td>Do 2º toque em diante a seta escolhe a jogada, em qualquer toque: dá para atacar de 2ª ou levantar quando quiser.</td></tr>
+        <tr><td>Fintas no pulo</td><td>Pular + Pé: <span class="k">▶</span> porrada de shark · <span class="k">◀</span> pingo de shark · <span class="k">▼</span> voo da águia.</td></tr>
+        <tr><td>Pular</td><td>Pula <b>na hora</b>. Aperte Pé, Peito ou Cabeça enquanto o atleta está no ar e a jogada sai no pulo. O tempo é seu: pulou cedo, cai antes da bola e a jogada sai no chão; pulou tarde, a bola passa.</td></tr>
         <tr><td>Defesa</td><td>Com a bola do adversário: <b>tocar</b> = recepção (Pé de chapa, Peito, Cabeça) · <span class="k">▶</span> ataque de 1ª · <span class="k">▲</span> bloqueio (Cabeça = de cabeça, Pé = de shark) · <span class="k">◀</span> Peito = ombro, Pé = coxa · <span class="k">▼</span> Pé = Defender (se joga). Bloqueio e Defender saem na hora em que você arrasta. <b>Pular</b> pula na hora.</td></tr>
         <tr><td>C · II</td><td>Troca a câmera · pausa.</td></tr>
       </table>
@@ -348,14 +348,12 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
     </section>
     <section data-s="fintas">
       <table>
-        <tr><td>Shark</td><td>Pular + Pé: pulo com a perna por cima, bola descendo forte.</td></tr>
+        <tr><td>Shark</td><td>Pé ▲: o atleta pula com a perna por cima e a bola desce forte (o pulo do shark é sozinho).</td></tr>
+        <tr><td>Porrada de shark</td><td>Pular + Pé ▶: shark reto e forte, no fundo.</td></tr>
         <tr><td>Pingo de shark</td><td>Pular + Pé ◀: ameaça o shark e solta curtinho. Os defensores demoram a reagir.</td></tr>
-        <tr><td>Ganso</td><td>Pular + Cabeça ▲: faz o movimento de pingar, estica o pescoço e manda no fundo.</td></tr>
-        <tr><td>Balançada</td><td>Pular + Cabeça ▼: finge que ataca num lado e balança para o outro. A defesa se atrasa.</td></tr>
         <tr><td>Voo da águia</td><td>Pular + Pé ▼: o atleta se joga e ataca em voo.</td></tr>
-        <tr><td>Bicicleta</td><td>Pé ▼ no ataque: de costas para a rede, o pé pega a bola lá no alto.</td></tr>
-        <tr><td>Finta de bloqueio</td><td>Pular + Cabeça ◀ na defesa: ameaça o bloqueio e recua para defender.</td></tr>
-        <tr><td>Bloqueio cravado</td><td>Pular + Cabeça ▼: fecha para baixo, a bola volta forte perto da rede.</td></tr>
+        <tr><td>Pingo de cabeça</td><td>Cabeça ◀: bola curtinha atrás do bloqueio (no pulo com Pular).</td></tr>
+        <tr><td>Lobby</td><td>Cabeça ▲: bola por cima da defesa, no fundo.</td></tr>
         <tr><td>Bloqueio</td><td>Cabeça ▲ = bloqueio de cabeça · Pé ▲ = bloqueio de shark. O pulo sai na hora em que você arrasta: no tempo certo o bloqueio é firme; cedo ou atrasado, a bola pega mal ou passa. O direcional escolhe onde a bola cai.</td></tr>
       </table>
     </section>
@@ -970,7 +968,7 @@ function checkContacts(){
     if(!dv&&!sh){const tt=lastTeam===T?touches[T]:0,a=(T===0&&p===ctrl&&queued)?queued.act:(tt===0?'recepcao':tt===1?'levantada':'ataque');const wantH=contactH(p,a);const away=(ball.p.x-p.x)*ball.v.x+(ball.p.z-p.z)*ball.v.z>0;if(ball.p.y>p.y+wantH&&!(away&&hd>reach*.85))continue}
     if(T===1||p!==ctrl){if(!p.leave)aiHit(p)}
     else if(dv)doHit(p,'consertar','tap',.6,0);
-    else if(queued){const dq=now-queued.t;PERF=dq<.28;ERRM=PERF?.4:dq>1?1.2:1;TGT=queued.tgt;MVQ=queued.mv||null;doHit(p,queued.act,queued.variant,queued.power,queued.aimZ,queued.combo)}
+    else if(queued){const dq=now-queued.t;PERF=dq<.28;ERRM=PERF?.4:dq>1?1.2:1;TGT=queued.tgt;MVQ=(queued.mvG&&!p.jumping?queued.mvG:queued.mv)||null;doHit(p,queued.act,queued.variant,queued.power,queued.aimZ,queued.combo)}
     else if(charging&&ball.p.y<lo+.5)release();
   }
 }
@@ -1383,7 +1381,7 @@ homeInfo();$('campX').onclick=()=>$('camp').classList.remove('show');
 /* ---------- treino: tutorial passo a passo e treino livre (bola vindo sem contar ponto) ---------- */
 let TR=null;
 const TRN={ataque:'Ataque',recepcao:'Recepção',defesa:'Defesa',bloqueio:'Bloqueio',saque:'Saque'};
-const TRH={ataque:'A bola vem levantada pra você: Pé = chapa, Cabeça = cabeçada (◀ pingo, ▲ lobby). Pular → Pé ▼ = shark, Pular → Cabeça = cabeçada no pulo.',recepcao:'A CPU saca: receba (Pé, Peito ou Cabeça), levante (toque de novo, mirando) e ataque.',
+const TRH={ataque:'A bola vem levantada pra você: Pé ▶ chapa, Pé ▲ shark, Cabeça ◀ pingo, Cabeça ▲ lobby. Pular e, no ar, o botão = jogada no pulo.',recepcao:'A CPU saca: receba (Pé, Peito ou Cabeça), levante (toque de novo, mirando) e ataque.',
   defesa:'A CPU ataca forte: PÉ ▼ = Defender (se joga na bola), ou receba com Peito, Cabeça ou Pé.',bloqueio:'Na rede: CABEÇA ▲ = bloqueio de cabeça; PÉ ▲ = bloqueio de shark. O pulo sai na hora: cedo ou atrasado, a bola pega mal ou passa.',
   saque:'Direcional mira, segure Pé para a força: ▶ forte, ▲ alto, ◀ curto, ▼ com efeito.'};
 const noJ=e=>e.jk!=='shark'&&e.jk!=='head'&&!e.combo,atk0=e=>e.t==='hit'&&e.team===0&&e.act==='ataque';
@@ -1391,13 +1389,13 @@ const mvn=(e,n)=>e.t==='hit'&&e.team===0&&e.mv===n;
 const TUT=[
  {d:'recepcao',txt:'A CPU vai sacar. Ande até a bola e aperte PEITO (ou Pé / Cabeça) para receber.',ok:e=>e.t==='hit'&&e.team===0&&e.act==='recepcao'},
  {d:'recepcao',txt:'Receba e depois toque de novo (qualquer botão) para LEVANTAR. Segurando o botão, o direcional escolhe onde a bola cai.',ok:e=>e.t==='hit'&&e.team===0&&e.act==='levantada'},
- {d:'ataque',txt:'Bola levantada: aperte PÉ para o ataque de chapa.',ok:e=>mvn(e,'Chapa')},
+ {d:'ataque',txt:'Bola levantada: arraste PÉ ▶ para o ataque de chapa.',ok:e=>mvn(e,'Ataque de chapa')},
  {d:'ataque',txt:'CABEÇA arrastando ◀: pingo de cabeça.',ok:e=>mvn(e,'Pingo de cabeça')},
- {d:'ataque',txt:'PÉ arrastando ▲: lobby por cima da defesa.',ok:e=>mvn(e,'Lobby')},
- {d:'ataque',txt:'Toque no PULAR e logo depois na CABEÇA: ataque de cabeça no pulo.',ok:e=>mvn(e,'Ataque de cabeça')},
- {d:'ataque',txt:'Toque no PULAR e logo depois no PÉ arrastando ▼: SHARK!',ok:e=>mvn(e,'Shark')},
- {d:'ataque',txt:'PULAR e depois PÉ ◀: pingo de shark.',ok:e=>mvn(e,'Pingo de shark')},
- {d:'ataque',txt:'PULAR e depois CABEÇA ▲: ganso (ameaça o pingo e manda no fundo).',ok:e=>mvn(e,'Ganso')},
+ {d:'ataque',txt:'CABEÇA arrastando ▲: lobby por cima da defesa.',ok:e=>mvn(e,'Lobby de cabeça')},
+ {d:'ataque',txt:'PÉ arrastando ▲: SHARK! (o pulo sai sozinho)',ok:e=>mvn(e,'Shark')},
+ {d:'ataque',txt:'Aperte PULAR e, ainda no ar, CABEÇA ▶: cabeçada no pulo.',ok:e=>mvn(e,'Cabeçada no pulo')},
+ {d:'ataque',txt:'PULAR e, no ar, PÉ ◀: pingo de shark.',ok:e=>mvn(e,'Pingo de shark')},
+ {d:'ataque',txt:'PULAR e, no ar, PÉ ▶: porrada de shark.',ok:e=>mvn(e,'Porrada de shark')},
  {d:'defesa',txt:'A CPU vai atacar forte: arraste PÉ ▼ (Defender) para se jogar na bola.',ok:e=>e.t==='hit'&&e.team===0},
  {d:'bloqueio',txt:'Na rede: arraste CABEÇA ▲ para bloquear de cabeça ou PÉ ▲ para o bloqueio de shark.',ok:e=>e.t==='block'&&e.team===0},
  {d:'saque',txt:'Saque: segure PÉ e solte. Arraste ▶ forte, ▲ alto, ◀ curto, ▼ com efeito.',ok:e=>e.t==='pt'&&e.w===0}];
@@ -1469,13 +1467,14 @@ const mF=(n,part,jk)=>({k:'free',n,part,jk}),mS=(n,part,jk,anim,ap)=>({k:'set',n
   mA=(n,part,sh,jk)=>({k:'atk',n,part,sh,jk}),mB=(n,shark,bv)=>({k:'block',n,shark,bv}),mV=n=>({k:'save',n});
 // esquema simplificado: o botão escolhe a parte do corpo; a seta só muda o ataque; Pular → botão = jogada com pulo
 const MVT={
- ataque:{   // 3º toque (no 1º e 2º toque qualquer botão é só o toque com aquela parte, mirando com o direcional)
-  chute:{n:{tap:mA('Chapa','chapa','mid'),fwd:mA('Chapa','chapa','mid'),down:mA('Chapa','chapa','mid'),back:mA('Pingo','chapa','pingo'),up:mA('Lobby','chapa','lob')},
-         j:{down:mA('Shark','shark','down','shark'),back:mA('Pingo de shark','finta','pingo','shark'),tap:mA('Porrada de shark','shark','fwd','shark'),fwd:mA('Porrada de shark','shark','fwd','shark'),up:mA('Voo da águia','aguia','fwd')}},
-  lanc:{n:{tap:mA('Ataque de ombro','ombro','mid'),fwd:mA('Ataque de ombro','ombro','mid'),up:mA('Ataque de ombro','ombro','mid'),down:mA('Ataque de ombro','ombro','mid'),back:mA('Pingo de ombro','ombro','pingo')},
-        j:{tap:mA('Ombro no pulo','ombro','mid','chest'),fwd:mA('Ombro no pulo','ombro','mid','chest'),up:mA('Ombro no pulo','ombro','mid','chest'),down:mA('Ombro no pulo','ombro','mid','chest'),back:mA('Pingo de ombro no pulo','ombro','pingo','chest')}},
-  passe:{n:{tap:mA('Cabeçada','cabeça','mid'),fwd:mA('Cabeçada','cabeça','mid'),down:mA('Cabeçada','cabeça','mid'),back:mA('Pingo de cabeça','cabeça','pingo'),up:mA('Lobby de cabeça','cabeça','lob')},
-         j:{tap:mA('Ataque de cabeça','cabeça','mid','head'),fwd:mA('Ataque de cabeça','cabeça','mid','head'),back:mA('Pingo de cabeça no pulo','cabeça','pingo','head'),up:mA('Ganso','cabeça','ganso','head'),down:mA('Balançada','cabeça','balanc','head')}}},
+ ataque:{   // bola com a dupla (2º e 3º toque): toque = mira livre · ▶ ataque · ▲ lobby/ombro/shark · ◀ pingo/levantada · ▼ levantada
+            // j = com Pular: o Pular pula na hora e o botão apertado com o jogador no ar sai no pulo (se cair antes da bola, sai no chão)
+  passe:{n:{tap:mF('Cabeça','cabeça'),fwd:mA('Ataque reto de cabeça','cabeça','fwd'),up:mA('Lobby de cabeça','cabeça','lob'),back:mA('Pingo de cabeça','cabeça','pingo'),down:mS('Levantada de cabeça','cabeça')},
+         j:{tap:mF('Cabeça no pulo','cabeça'),fwd:mA('Cabeçada no pulo','cabeça','fwd'),up:mA('Lobby de cabeça no pulo','cabeça','lob'),back:mA('Pingo de cabeça no pulo','cabeça','pingo'),down:mS('Levantada de cabeça no pulo','cabeça')}},
+  lanc:{n:{tap:mF('Peitada','peito'),up:mA('Ataque de ombro','ombro','mid'),fwd:mA('Ataque de peito','peito','mid'),down:mS('Levantada de ombro','ombro'),back:mS('Levantada de peito','peito')},
+        j:{tap:mF('Peitada no pulo','peito'),up:mA('Ombro no pulo','ombro','mid'),fwd:mA('Peito no pulo','peito','mid'),down:mS('Levantada de ombro no pulo','ombro'),back:mS('Levantada de peito no pulo','peito')}},
+  chute:{n:{tap:mF('Chapa','chapa'),up:mA('Shark','shark','down','shark'),fwd:mA('Ataque de chapa','chapa','mid'),down:mS('Levantada de coxa','coxa'),back:mS('Levantada de chapa','chapa')},
+         j:{tap:mA('Shark','shark','down','shark'),up:mA('Shark','shark','down','shark'),fwd:mA('Porrada de shark','shark','fwd','shark'),back:mA('Pingo de shark','finta','pingo','shark'),down:mA('Voo da águia','aguia','fwd')}}},
  defesa:{   // bola com o adversário: tocar = receber · ▶ ataque de 1ª · ▲ bloqueio · ◀ outra recepção · ▼ Defender (Pé)
   chute:{n:{tap:mR('Recepção de chapa','chapa'),fwd:mA('Ataque de 1ª de pé','chapa','mid'),up:mB('Bloqueio de shark',true),back:mR('Recepção de coxa','coxa'),down:mV('Defender')}},
   lanc:{n:{tap:mR('Recepção de peito','peito'),fwd:mA('Ataque de 1ª de peito','peito','mid'),back:mR('Recepção de ombro','ombro')}},
@@ -1498,7 +1497,7 @@ function ctxMove(btn,v,md){const atk=md==='ataque',tt=lastTeam===0?touches[0]:0;
   if(atk&&tt>=2&&highNet()){const J=MVT.ataque[btn].j,up={chute:{down:J.tap,back:J.back,fwd:J.fwd},passe:{tap:J.tap,fwd:J.fwd,back:J.back,up:J.up,down:J.down},lanc:{fwd:J.fwd}}[btn];if(up&&up[v])m=up[v]}
   if(!atk&&recv===0&&btn==='chute'&&v==='down'&&ballFast())m=mV('Salvou');
   return m}
-function moveFor(btn,v,J,md){if(md==='ataque'&&!J&&(lastTeam===0?touches[0]:0)<2)return TOQ[btn]||null;const T=MVT[md==='ataque'?'ataque':'defesa'];if(md!=='ataque')J=false;const tb=T&&T[btn]&&T[btn][J?'j':'n'];if(!tb)return null;const m=tb[v]||tb.tap;if(!m)return null;
+function moveFor(btn,v,J,md){const T=MVT[md==='ataque'?'ataque':'defesa'];if(md!=='ataque')J=false;const tb=T&&T[btn]&&T[btn][J?'j':'n'];if(!tb)return null;const m=tb[v]||tb.tap;if(!m)return null;
   // longe da rede (ou sem ataque deles) o bloqueio vira a recepção normal do botão
   if(m.k==='block'&&!(blockSpot()||lateBlock()))return tb.tap;
   return m}
@@ -1513,11 +1512,11 @@ function mvBase(m){const c0=ctrl||teams[0][0],tt=lastTeam===0?touches[0]:0,md=mo
   return{x:dep,z:bestAim(teams[1]),lo:fr?-7:sh==='pingo'?1:1.2,hi:8.4,own:0}}
 let MVQ=null;
 function helpMoves(md){const D=[['tap','toque'],['fwd','▶'],['up','▲'],['back','◀'],['down','▼']];let h='';
-  for(const J of (md==='defesa'?[0]:[0,1])){h+=md==='defesa'?'<table>':`<h3>${J?'Com Pular (Pular → botão)':'Sem pular'}</h3><table>`;
+  for(const J of (md==='defesa'?[0]:[0,1])){h+=md==='defesa'?'<table>':`<h3>${J?'Com Pular (botão com o atleta no ar)':'No chão'}</h3><table>`;
     for(const b of ['chute','lanc','passe'])for(const [d,lb] of D){const tb=MVT[md][b][J?'j':'n'];if(!tb)continue;const m=tb[d],m0=tb.tap;if(!m||(d!=='tap'&&m.n===m0.n))continue;h+=`<tr><td>${J?'Pular + ':''}${BTN_N[b]} ${d==='tap'?'<i>(toque)</i>':`<span class="k">${lb}</span>`}</td><td><b>${m.n}</b>${m.k==='free'?' · livre: a mira escolhe o lado':m.k==='block'?' · sai na hora em que você arrasta (perto da rede)':m.k==='save'?' · sai na hora em que você arrasta':''}</td></tr>`}
     h+='</table>'}
   return h}
-setTimeout(()=>{try{$('hlpAtk').innerHTML='<div class="tip">No 1º e 2º toque, qualquer botão é só o toque com aquela parte (mire com o direcional). A tabela abaixo é o <b>3º toque</b>. "Com Pular" = toque no Pular e logo depois no botão.</div>'+helpMoves('ataque');$('hlpDef').innerHTML='<div class="tip">Bola vindo do adversário. Toque = receber · ▶ ataque de 1ª · ▲ bloqueio · ◀ outra recepção · Pé ▼ Defender. <b>Pular</b> pula na hora (na rede, pulo de bloqueio). Setas sem jogada não aparecem.</div>'+helpMoves('defesa')}catch(_){}},0);
+setTimeout(()=>{try{$('hlpAtk').innerHTML='<div class="tip">Bola com a sua dupla. Só tocar = mira livre (o direcional escolhe levantada ou ataque). "Com Pular" = aperte o Pular e, com o atleta no ar, o botão.</div>'+helpMoves('ataque');$('hlpDef').innerHTML='<div class="tip">Bola vindo do adversário. Toque = receber · ▶ ataque de 1ª · ▲ bloqueio · ◀ outra recepção · Pé ▼ Defender. <b>Pular</b> pula na hora (na rede, pulo de bloqueio). Setas sem jogada não aparecem.</div>'+helpMoves('defesa')}catch(_){}},0);
 function variantOf(c){
   if(c.aim&&c.kb){const k=input.keys;return k.has('ArrowUp')?'up':k.has('ArrowDown')?'down':k.has('ArrowRight')?'fwd':k.has('ArrowLeft')?'back':'tap'}
   if(c.aim&&c.gp){const x=input.rx||0,y=input.ry||0;if(Math.hypot(x,y)<.5)return'tap';return Math.abs(y)>=Math.abs(x)?(y>0?'up':'down'):(x>0?'fwd':'back')}
@@ -1527,7 +1526,9 @@ const btnEl={passe:$('bP'),lanc:$('bL'),chute:$('bC'),acel:$('bA')};
 // botão Pular: sozinho pula (perto da rede na defesa = bloqueio); junto com outro botão vira combinação
 function jumpDown(){ensureAudio();input.jumpHeld=true;input.jumpAt=performance.now();input.jumpUsed=false;input.solo=false;
   // na defesa o Pular pula na hora, com ou sem bola vindo: perto da rede é o pulo de bloqueio de cabeça
-  if(!charging&&state==='rally'&&!paused&&ctrl&&mode()==='defesa'){input.jumpUsed=true;input.solo=true;if(blockSpot()||lateBlock())blockNow(false);else jump(ctrl,3.4,'hop');return}
+  if(state==='rally'&&!paused&&ctrl&&(mode()==='defesa'||mode()==='ataque')){input.jumpUsed=true;input.solo=true;clearTimeout(input.hopT);
+    if(mode()==='defesa'&&!charging&&(blockSpot()||lateBlock())){blockNow(false);return}
+    if(charging&&mode()==='ataque')charging.jmp=true;jump(ctrl,3.4,'hop');return}
   if(!charging&&blockSpot()){clearTimeout(input.blkT);input.blkT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},150);return}
   if(!charging&&state==='rally'&&mode()==='defesa'&&recv===0&&ballFast()){const sv=()=>{DEFW=tryDefend(0)?-9:now;input.solo=true;call('Salvar!')};
     // com alguém na rede, espera um instante: se o Pé vier logo depois, é o movimento de shark (mesmo atrasado), não o salvar
@@ -1559,6 +1560,11 @@ function doDive(){
   if(tryDefend(0)){DEFW=-9;call('Defender!');return}
   const tx=pred?pred.x:ball.p.x,tz=pred?pred.z:ball.p.z,p=[...teams[0]].sort((a,b)=>Math.hypot(a.x-tx,a.z-tz)-Math.hypot(b.x-tx,b.z-tz)).find(q=>!q.jumping&&q.diving<=0&&q.stun<=0);
   if(p){if(cfg.team!=='cpu')ctrl=p;startDive(p);call('Se jogou!')}}
+// jogador no ar por causa do Pular (pulo livre)
+function inAir(){return!!(ctrl&&ctrl.jumping&&ctrl.jumpKind==='hop')}
+// Pular + Pé no ar: o pulo vira o pulo de shark (porrada, pingo de shark) na hora
+function airShark(p){if(!p||!p.jumping||p.jumpKind!=='hop')return;p.jumpKind='shark';p.landStun=.95;p.vy=Math.max(p.vy,1.2);const s=sideS(p.team);p.face=Math.atan2(-s,0)+(p.z>0?.45:-.45);
+  const q=p.rig&&p.rig.acts.shark_real?'shark_real':'shark_queda';if(p.rig&&p.rig.acts[q])playOne(p,q,2.1,Math.max(0,CT[q]-.45));else playOne(p,'shark',1.6,Math.max(0,CT.shark-.45))}
 function blockSpot(){if(state!=='rally'||mode()!=='defesa')return false;
   // vale com o adversário montando a jogada (recv 1) e também logo depois do ataque dele, enquanto a bola ainda não passou da rede
   if(!(recv===1||(lastTeam===1&&ball.p.x>-.9&&ball.v.x<0)))return false;const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];return Math.abs(b.x)<=3.5}
@@ -1577,7 +1583,7 @@ function jumpUp(){input.jumpHeld=false;if(input.jumpUsed||input.solo)return;
   // no ataque, um toque rápido em Pular espera um instante: se o Chute vier logo depois, vira shark em vez de pulinho
   if(!blockSpot()){clearTimeout(input.hopT);input.hopT=setTimeout(()=>{if(!input.jumpUsed&&!input.solo)soloJump()},450)}}
 function soloJump(){input.solo=true;if(state!=='rally'||!ctrl||paused)return;if(blockSpot())blockNow(false);else jump(ctrl,3.4,'hop')}
-function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(mode()!=='defesa'&&(input.jumpHeld||(!input.solo&&performance.now()-(input.jumpAt||-1e9)<650))){charging.jmp=true;input.jumpUsed=true;clearTimeout(input.hopT)}
+function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='over'||paused)return;const el=btnEl[btn];el.classList.add('on');charging=Object.assign({btn,t0:performance.now(),el,dx:0,dy:0},extra);if(mode()==='ataque'&&inAir())charging.jmp=true;
   // bloqueio de shark sai na hora de apertar o Pé (com Pular segurado, em sequência, ou logo depois de pular para o bloqueio de cabeça)
   if(LV()!=='avancado'&&blockSpot()&&btn!=='lanc'){const sk=LV()==='simples'?btn==='passe':btn==='chute';blockNow(sk);return}
   if(false){const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
@@ -1639,11 +1645,13 @@ function fire(btn,variant,power,c){
   const md=mode(),act=actFor(btn,md);if(!act)return;
   const j=joy(),B=camBasis(),lat=B.rz*j.x+B.fz*j.y;let aimZ=lat*3.6;if(Math.abs(lat)<.2)aimZ=act==='saque'?0:cfg.assist?bestAim(teams[1]):0;
   if(act==='saque'){const sh=serveShape(c);if(sh.strong)power=Math.max(power,.8);if(sh.short)power=Math.min(power,.45);SRVP={x:sh.short?Math.min(SRV.x,2.6):SRV.x,z:SRV.z,curve:sh.curve,loft:sh.loft};if(state==='serve'&&serving===0&&!(cfg.team==='cpu'&&serverIdx[0]===1))doHit(teams[0][serverIdx[0]],'saque',variant,power,aimZ);return}
-  const J=LV()==='avancado'&&!!(c&&c.jmp),m=moveFor(btn,variant,J,md);if(!m)return;
+  const J=md==='ataque'&&(!!(c&&c.jmp)||inAir()),m=moveFor(btn,variant,J,md);if(!m)return;
+  if(J&&m.jk==='shark')airShark(ctrl);
+  const mG=J&&m.jk!=='shark'&&m.part!=='aguia'?moveFor(btn,variant,false,md):null;
   if(m.k==='block'){blockNow(m.shark,m.bv);return}
   if(m.k==='save'){if(md==='ataque'){if(ctrl&&ball.live&&!ctrl.jumping){startDive(ctrl);call(m.n)}}else doDive();return}
   const own=m.k==='set'||m.k==='rec'||(m.k==='free'&&(c&&c.aim?ATK.x<0:mvBase(m).own));
-  queued={act:own?(md==='ataque'?'levantada':'recepcao'):'ataque',btn,variant,power,aimZ:0,exp:now+2.2,t:now,combo:null,head:m.jk==='head'||m.jk==='chest',wantH:m.jk==='shark'||m.auto?null:mvH(m),mv:m,tgt:c&&c.aim?{x:ATK.x,z:ATK.z}:null};
+  queued={act:own?(md==='ataque'?'levantada':'recepcao'):'ataque',btn,variant,power,aimZ:0,exp:now+2.2,t:now,combo:null,head:m.jk==='head'||m.jk==='chest',wantH:m.jk==='shark'||m.auto?null:mvH(m),mv:m,mvG:mG,tgt:c&&c.aim?{x:ATK.x,z:ATK.z}:null};
 }
 
 /* ---------- HUD ---------- */
