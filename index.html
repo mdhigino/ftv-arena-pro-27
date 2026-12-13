@@ -421,7 +421,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 <div id="toOv" class="ov"><div class="box"><h2 id="toT">Tempo técnico</h2><p id="toS">Os atletas recuperam o fôlego.</p>
   <h3>Marcação</h3><div class="marc" data-mk="1"></div>
   <button class="cta" id="toGo">Voltar ao jogo</button></div></div>
-<div id="pause" class="ov"><div class="box"><h2>Pausa</h2><p id="pauseS">0 × 0</p><h4 class="pmk">Marcação</h4><div class="marc pmk" data-mk="1"></div><div id="trBar"><div class="r1"><span id="trTitle">Treino</span><span id="trCnt"></span></div><div id="trChips"><button data-d="ataque">Ataque</button><button data-d="recepcao">Recepção</button><button data-d="defesa">Defesa</button><button data-d="bloqueio">Bloqueio</button><button data-d="saque">Saque</button></div><div id="trTxt"></div><div class="r2"><button id="trSkip">Pular passo</button><button id="trExit">Sair do treino</button></div></div><p id="fps" style="font-size:15px;opacity:.75;margin-top:-8px"></p><button class="cta" id="resume">Continuar</button><button class="ghost" id="cmdBtn2">Comandos</button><button class="ghost" id="restart">Reiniciar</button><button class="ghost" id="toMenu">Menu</button></div></div>
+<div id="pause" class="ov"><div class="box"><h2>Pausa</h2><p id="pauseS">0 × 0</p><h4 class="pmk">Marcação</h4><div class="marc pmk" data-mk="1"></div><div id="trBar"><div class="r1"><span id="trTitle">Treino</span><span id="trCnt"></span></div><div id="trChips"><button data-d="ataque">Ataque</button><button data-d="recepcao">Recepção</button><button data-d="defesa">Defesa</button><button data-d="bloqueio">Bloqueio</button><button data-d="saque">Saque</button></div><div id="trTxt"></div><div class="r2"><button id="trSkip">Pular passo</button><button id="trExit">Sair do treino</button></div></div><p id="fps" style="font-size:15px;opacity:.75;margin-top:-8px"></p><button class="cta" id="resume">Continuar</button><button class="ghost" id="repP">▶ Replay do último ponto</button><button class="ghost" id="cmdBtn2">Comandos</button><button class="ghost" id="restart">Reiniciar</button><button class="ghost" id="toMenu">Menu</button></div></div>
 <div id="over" class="ov"><div class="box"><h2 id="overT">Vitória!</h2><p id="overS">18 × 12</p><button class="cta" id="again">Jogar de novo</button><button class="ghost" id="toMenu2">Menu</button></div></div>
 <style>
 /* tela limpa: controles menores e translúcidos, textos fora do meio da quadra */
@@ -447,6 +447,7 @@ body.pularE #bA{position:fixed;right:auto!important;left:calc(max(4vw,16px) + 22
 .topb{position:absolute;top:calc(8px + env(safe-area-inset-top));width:40px;height:36px;border-radius:9px;border:0;background:rgba(10,29,51,.5);color:#fff;font-weight:800;font-size:15px;pointer-events:auto}
 #pauseBtn{width:40px;height:36px;font-size:15px;background:rgba(10,29,51,.5)}
 #camBtn{right:calc(58px + env(safe-area-inset-right))}
+#repP:disabled{opacity:.45}
 #repBtn{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));min-height:36px;padding:0 16px;border:0;border-radius:18px;background:#ffd23f;color:#0a1d33;font-weight:800;font-size:15px;pointer-events:auto}
 @media (max-height:440px){.btn{width:64px;height:64px;font-size:13px}#bA{width:70px;height:70px}#pad{width:184px;height:156px}#bL{left:46px;top:27px}#joy{width:104px;height:104px}#knob{width:48px;height:48px;margin:-24px}#sb{font-size:13px}#sb .pts{font-size:16px}#call{font-size:14px}}
 </style>
@@ -1824,7 +1825,8 @@ function sfxHit(str){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscilla
 function sfxWhistle(){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain();o.frequency.value=2700;l.frequency.value=28;lg.gain.value=120;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.setValueAtTime(.09,t+.32);g.gain.linearRampToValueAtTime(0,t+.4);o.connect(g);g.connect(AC.destination);o.start(t);l.start(t);o.stop(t+.42);l.stop(t+.42)}catch(_){}}
 
 /* ---------- fluxo ---------- */
-function togglePause(){if(state==='menu'||state==='over')return;paused=!paused;$('fps').textContent='Desempenho: '+Math.round(FPS)+' quadros por segundo';$('pause').classList.toggle('show',paused);if(paused&&charging)release()}
+function togglePause(){if(state==='menu'||state==='over')return;paused=!paused;
+  {const ok=!TR&&REP.buf.length>=20&&(state==='point'||state==='serve'),b=$('repP');b.disabled=!ok;b.textContent=ok?'▶ Replay do último ponto':'Replay: disponível depois do ponto'}$('fps').textContent='Desempenho: '+Math.round(FPS)+' quadros por segundo';$('pause').classList.toggle('show',paused);if(paused&&charging)release()}
 function startGame(){TOc=[1,1];TOpend=false;toBtnUpd();if(TR)trEnd();if(MATCH){MATCH.sets=[];MATCH.won=[0,0];MATCH.cur=cfg.pts}CAMI=true;MARKS.nf=MARKS.nb=0;MARKS.fp.count=MARKS.bm.count=0;REP.buf=[];if(REP.on)stopReplay();score=[0,0];serving=0;serverIdx=[0,0];paused=false;document.body.classList.remove('menu');['menu','over','pause'].forEach(i=>$(i).classList.remove('show'));setupServe()}
 function toMenu(){if(TR)trEnd();MATCH=null;$('again').textContent='Jogar de novo';state='menu';paused=false;document.body.classList.add('menu');['over','pause'].forEach(i=>$(i).classList.remove('show'));$('menu').classList.add('show');idlePlace();homeInfo()}
 function gameOver(w){state='over';$('overT').textContent=w===0?'Vitória!':'Derrota';$('overS').textContent=MATCH&&MATCH.best3?`Sets ${MATCH.won[0]} × ${MATCH.won[1]} (${MATCH.sets.map(x=>x.join('-')).join(', ')})`:`${score[0]} × ${score[1]}`;campOver(w);$('over').classList.add('show');if(w===0)cheer=4}
@@ -1836,6 +1838,8 @@ $('cmdTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
 $('camBtn').addEventListener('pointerdown',e=>{e.preventDefault();cycleCam()});
 $('repBtn').addEventListener('pointerdown',e=>{e.preventDefault();startReplay()});
+// replay pelo pause: fecha o pause e roda o replay do último ponto
+$('repP').addEventListener('click',()=>{if($('repP').disabled)return;if(paused)togglePause();startReplay()});
 document.querySelectorAll('.chips').forEach(ch=>{const k=ch.dataset.k;const cur=()=>String(k==='assist'?(cfg.assist?1:0):k==='ball'?(cfg.ball||'branca'):k==='cmd'?(cfg.cmd||'assist'):k==='pulo'?(cfg.pulo||'D'):k==='nivel'?(cfg.nivel||'padrao'):cfg[k]);
   const paint=()=>ch.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===cur()));paint();
   ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(k==='assist')cfg.assist=v==='1';else if(k==='pts')cfg.pts=+v;else cfg[k]=v;if(k==='ball'){ballM.material.map=ballCanvas(v);ballM.material.needsUpdate=true}if(k==='pulo')document.body.classList.toggle('pularE',v==='E');paint();try{localStorage.setItem('ftv-cfg',JSON.stringify(cfg))}catch(_){}})});
@@ -1870,7 +1874,7 @@ function loop(t){
   if(cheer>0)cheer-=dt;updSplash(dt);if(netShake>0){netShake=Math.max(0,netShake-dt*1.6);net.position.x=Math.sin(tt*38)*.06*netShake}
   if(fovKick>0)fovKick=Math.max(0,fovKick-dt*1.4);
   if(!REP.on)for(const p of all)pose(p,gdt);
-  $('repBtn').style.display=(REP.on||(!paused&&!TR&&REP.buf.length>=20&&(state==='point'||(state==='serve'&&stateT<5))))?'block':'none';$('repBtn').textContent=REP.on?'■ Parar replay':'▶ Replay (R)';
+  $('repBtn').style.display=REP.on?'block':'none';$('repBtn').textContent=REP.on?'■ Parar replay':'▶ Replay (R)';
   if(!ball.live&&state==='serve'){const srv=teams[serving][serverIdx[serving]],s=sideS(serving);ball.p.set(srv.x-s*.45,.24,srv.z)}
   ballM.position.copy(ball.p);ballDot.position.set(ball.p.x,.02,ball.p.z);ballDot.material.opacity=ball.p.y>.3?clamp(.5-ball.p.y*.05,.15,.5):0;{const sc=1+Math.min(1.2,ball.p.y*.08);ballDot.scale.set(sc,sc,sc)}ballM.rotation.x+=ball.v.z*dt*4;ballM.rotation.z-=ball.v.x*dt*4;
   if(state==='menu'){setFov(BASEFOV);menuA+=dt*.12;cam.position.set(Math.sin(menuA)*19,7.5,Math.cos(menuA)*19);cam.lookAt(0,1,0)}
