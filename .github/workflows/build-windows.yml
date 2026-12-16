@@ -2,6 +2,19 @@ name: Build Windows installer
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "copilot/**"
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "electron/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "*.json"
+      - "*.jpg"
+      - "*.png"
+      - "*.webmanifest"
   pull_request:
     branches: [main]
     paths:
