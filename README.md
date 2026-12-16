@@ -13,6 +13,8 @@ O instalador do Windows pode ser baixado na aba **Actions**, na execução mais 
 
 O instalador de teste não é assinado digitalmente; o Windows pode exibir um aviso do SmartScreen. Só execute instaladores baixados das Actions deste repositório.
 
+O aplicativo tenta usar renderização WebGL por software quando a GPU ou o driver não oferece suporte. Isso pode reduzir o desempenho; atualizar o driver de vídeo também pode ajudar.
+
 Para criar o instalador localmente, use Windows com Node.js 22 ou superior:
 
 ```sh
