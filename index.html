@@ -371,6 +371,7 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 .gp-map-row button,#gpMapReset,#gpMapCancel{min-height:36px;padding:5px 10px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
 #gpMapStatus{min-height:1.3em;color:var(--y);font-size:14px}
 #gpMapCancel[hidden]{display:none}
+.gp-nav-focus{outline:3px solid var(--y)!important;outline-offset:3px}
 @media(max-height:440px){#cmds .body{font-size:14px}#cmds td{padding:5px 6px}#cmds header h2{font-size:20px}}
 </style>
 <div id="sel" class="ov"><div class="cbox">
@@ -582,7 +583,7 @@ const sideS=t=>t===0?-1:1;
 
 /* ---------- cena ---------- */
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('err').style.display='grid';throw e}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'default'})}catch(e){$('err').style.display='grid';throw e}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
@@ -1840,6 +1841,7 @@ $('trSkip').addEventListener('click',()=>{if(!TR||TR.mode!=='tut')return;if(paus
 
 /* ---------- entrada ---------- */
 const input={jx:0,jy:0,gx:0,gy:0,gpMoveActive:false,gforce:0,sprint:false,gsprint:false,keys:new Set(),joyId:null};
+document.addEventListener('pointerdown',e=>{if(input.gamepadActive&&e.pointerType==='mouse'){e.preventDefault();e.stopImmediatePropagation()}},true);
 const joyEl=$('joy'),knob=$('knob'),zone=$('joyzone');document.body.classList.remove('pularE');delete cfg.pulo;
 function moveJoy(e){const r=joyEl.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}input.jx=dx/R;input.jy=-dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
 zone.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();input.joyId=e.pointerId;try{zone.setPointerCapture(e.pointerId)}catch(_){}moveJoy(e)});
@@ -2001,13 +2003,21 @@ document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
 const KB={KeyJ:'passe',KeyK:'lanc',KeyL:'chute'};
-addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.repeat)return;input.keys.add(e.code);ensureAudio();
+addEventListener('keydown',e=>{const editing=e.target instanceof HTMLElement&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));if(editing)return;
+  const gameKeys=e.code.startsWith('Arrow')||['KeyW','KeyA','KeyS','KeyD','KeyJ','KeyK','KeyL','KeyC','KeyP','Space','ShiftLeft','ShiftRight','Escape'].includes(e.code);
+  const noModifier=!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  const overlay=activeGamepadOverlay();
+  if(noModifier&&gameKeys&&(e.code.startsWith('Arrow')||!overlay&&(state==='rally'||state==='serve')||e.code==='Escape'))e.preventDefault();
+  if(e.repeat)return;
+  if(input.gamepadActive&&gameKeys){e.stopPropagation();return}
+  if(overlay&&overlay.id!=='menu'){e.stopPropagation();return}
+  input.keys.add(e.code);ensureAudio();
   if(e.code.startsWith('Shift'))input.sprint=true;
-  if(e.code==='Space'&&state!=='menu'){$('bA').classList.add('on');jumpDown()}
-  if(KB[e.code])startCharge(KB[e.code],{kb:true});
-  if(e.code==='KeyP'||e.code==='Escape')togglePause();
-  if(e.code==='KeyC'&&state!=='menu')cycleCam();
-  if(e.code==='Enter'&&state==='menu')startGame()});
+  if(e.code==='Space'&&state!=='menu'&&!overlay){$('bA').classList.add('on');jumpDown()}
+  if(KB[e.code]&&!overlay)startCharge(KB[e.code],{kb:true});
+  if(noModifier&&(e.code==='KeyP'||e.code==='Escape')&&!overlay)togglePause();
+  if(noModifier&&e.code==='KeyC'&&state!=='menu'&&!overlay)cycleCam();
+  if(e.code==='Enter'&&state==='menu'&&(!overlay||overlay.id==='menu'))startGame()});
 addEventListener('keyup',e=>{input.keys.delete(e.code);if(e.code.startsWith('Shift'))input.sprint=false;if(e.code==='Space'&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}const b=KB[e.code];if(b&&charging&&charging.btn===b&&charging.kb)release()});
 addEventListener('blur',()=>{input.keys.clear();input.sprint=false;if(charging)release()});
 const GP_MAP_ACTIONS=[
@@ -2020,8 +2030,50 @@ const GP_BUTTON_NAMES=['X','Bolinha','Quadrado','Triângulo','L1','R1','L2','R2'
 const gpMap=Object.assign({},GP_MAP_DEFAULTS,cfg.gamepadMap||{});
 for(const a of GP_MAP_ACTIONS)if(!Number.isInteger(gpMap[a.id])||gpMap[a.id]<0)gpMap[a.id]=a.button;
 cfg.gamepadMap=gpMap;
-const gpPrev={},gpRawPrev={};let gpCapture=null;
+const gpPrev={},gpRawPrev={},gpMenuPrev={confirm:false,cancel:false};let gpCapture=null,gpNavDir='',gpNavAt=0;
 function gpButtonName(i){return GP_BUTTON_NAMES[i]||`Botão ${i+1}`}
+function activeGamepadOverlay(){
+  return [...document.querySelectorAll('.ov.show')].filter(el=>el.getClientRects().length)
+    .sort((a,b)=>(parseInt(getComputedStyle(a).zIndex,10)||0)-(parseInt(getComputedStyle(b).zIndex,10)||0)).at(-1)||null
+}
+function gamepadMenuControls(g,pr){
+  const overlay=activeGamepadOverlay();if(!overlay)return false;
+  input.gamepadActive=Math.hypot(g.axes[0]||0,g.axes[1]||0)>.2||g.buttons.some(b=>b&&b.pressed);
+  const controls=[...overlay.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])')]
+    .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  for(const el of overlay.querySelectorAll('.gp-nav-focus'))el.classList.remove('gp-nav-focus');
+  const focus=el=>{el.focus({preventScroll:true});el.classList.add('gp-nav-focus')};
+  if(controls.length&&!controls.includes(document.activeElement))focus(overlay.id==='menu'&&overlay.querySelector('#play')?overlay.querySelector('#play'):controls[0]);
+  let x=(g.axes[0]||0)+(pr(gpMap.direita)?1:0)-(pr(gpMap.esquerda)?1:0);
+  let y=(g.axes[1]||0)+(pr(gpMap.baixo)?1:0)-(pr(gpMap.cima)?1:0);
+  const dir=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
+  const now=performance.now();
+  if(dir&&(dir!==gpNavDir||now-gpNavAt>260)&&controls.length){
+    const current=controls.includes(document.activeElement)?document.activeElement:null;
+    if(!current)focus(controls[0]);
+    else{
+      const r=current.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      const candidates=controls.filter(el=>el!==current).map(el=>{const q=el.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+        const primary=dir==='right'?dx:dir==='left'?-dx:dir==='down'?dy:-dy,cross=Math.abs(dir==='left'||dir==='right'?dy:dx);
+        return{el,primary,cross,score:primary>1?primary+cross*1.8:Infinity}});
+      let next=candidates.filter(c=>Number.isFinite(c.score)).sort((a,b)=>a.score-b.score)[0]?.el;
+      if(!next){const axis=dir==='left'||dir==='right'?'x':'y',sign=dir==='right'||dir==='down'?1:-1;
+        next=controls.filter(el=>el!==current).sort((a,b)=>{const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),av=axis==='x'?ar.left+ar.width/2:ar.top+ar.height/2,bv=axis==='x'?br.left+br.width/2:br.top+br.height/2;return sign>0?av-bv:bv-av})[0]}
+      if(next)focus(next)
+    }
+    gpNavAt=now
+  }
+  gpNavDir=dir;
+  const confirm=pr(0),cancel=pr(1);
+  if(confirm&&!gpMenuPrev.confirm&&document.activeElement&&overlay.contains(document.activeElement))document.activeElement.click();
+  if(cancel&&!gpMenuPrev.cancel){
+    const back=overlay.id==='sel'?(selT===1?'selBack':'selClose'):
+      ({pre:'preBack',mset:'msetX',cmds:'cmdClose',camp:'campX',trMenu:'trBack',trRes:'trOther',toOv:'toGo',pause:'resume',over:'toMenu2',setv:'setX',credv:'credX'})[overlay.id];
+    if(back&&$(back))$(back).click()
+  }
+  gpMenuPrev.confirm=confirm;gpMenuPrev.cancel=cancel;
+  return true
+}
 function renderGpMap(){
   const list=$('gpMapList');if(!list)return;list.innerHTML='';
   for(const a of GP_MAP_ACTIONS){const row=document.createElement('div');row.className='gp-map-row';
@@ -2046,12 +2098,14 @@ renderGpMap();
 addEventListener('gamepadconnected',()=>{if($('cmds').classList.contains('show'))renderGpMap()});
 addEventListener('gamepaddisconnected',()=>{if($('cmds').classList.contains('show'))renderGpMap()});
 function pollPad(){let g=null;try{const gs=navigator.getGamepads?navigator.getGamepads():null;g=gs&&Array.from(gs).find(p=>p&&p.connected)}catch(_){}if(!g){
-  input.gx=input.gy=input.rx=input.ry=input.gforce=0;input.gpMoveActive=input.gsprint=false;
+  input.gx=input.gy=input.rx=input.ry=input.gforce=0;input.gpMoveActive=input.gsprint=input.gamepadActive=false;
   if(gpPrev.pular&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}
   if(charging&&charging.gp)release();
   for(const k in gpPrev)gpPrev[k]=false;for(const k in gpRawPrev)gpRawPrev[k]=false;
+  gpMenuPrev.confirm=gpMenuPrev.cancel=false;gpNavDir='';
   if(gpCapture)$('gpMapStatus').textContent='Controle desconectado. Conecte-o e pressione um botão.';
   return}
+  if(document.hidden||!document.hasFocus()){input.gx=input.gy=input.rx=input.ry=input.gforce=0;input.gpMoveActive=input.gsprint=input.gamepadActive=false;if(charging&&charging.gp)release();if(gpPrev.pular&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}return}
   input.rx=Math.abs(g.axes[2]||0)>.2?g.axes[2]:0;input.ry=Math.abs(g.axes[3]||0)>.2?-g.axes[3]:0;
   const pr=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
   if(gpCapture){
@@ -2061,8 +2115,16 @@ function pollPad(){let g=null;try{const gs=navigator.getGamepads?navigator.getGa
       if(conflict)$('gpMapStatus').textContent=`${gpButtonName(pressed)} já está atribuído a ${conflict.label}. Escolha outro botão.`;
       else{gpMap[gpCapture]=pressed;cfg.gamepadMap=gpMap;gpCapture=null;saveCfg();renderGpMap()}
       for(const a of GP_MAP_ACTIONS)gpPrev[a.id]=pr(gpMap[a.id]);
+      gpMenuPrev.confirm=pr(0);gpMenuPrev.cancel=pr(1);
       return}
   }else for(let i=0;i<g.buttons.length;i++)gpRawPrev[i]=pr(i);
+  if(gamepadMenuControls(g,pr)){
+    input.gx=input.gy=input.rx=input.ry=input.gforce=0;input.gpMoveActive=input.gsprint=input.gamepadActive=false;
+    if(charging&&charging.gp)release();
+    if(gpPrev.pular&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}
+    for(const a of GP_MAP_ACTIONS)gpPrev[a.id]=pr(gpMap[a.id]);
+    return
+  }
   const axis=v=>Math.abs(v)>.2?v:0;
   let x=axis(g.axes[0]||0),y=-axis(g.axes[1]||0);
   if(pr(gpMap.esquerda))x-=1;if(pr(gpMap.direita))x+=1;if(pr(gpMap.cima))y+=1;if(pr(gpMap.baixo))y-=1;
@@ -2072,6 +2134,7 @@ function pollPad(){let g=null;try{const gs=navigator.getGamepads?navigator.getGa
   input.gforce=clamp(forceValue||0,0,1);
   input.gsprint=pr(gpMap.correr);
   input.gpMoveActive=!!(x||y||g.buttons.some(b=>b&&(b.pressed||(b.value||0)>.2)));
+  input.gamepadActive=input.gpMoveActive||Math.abs(input.rx)>.2||Math.abs(input.ry)>.2||input.gsprint||input.gforce>.05||GP_MAP_ACTIONS.slice(0,3).some(a=>pr(gpMap[a.id]))||pr(gpMap.pular)||pr(gpMap.pausa);
   for(const a of GP_MAP_ACTIONS.slice(0,3)){const p=pr(gpMap[a.id]);if(p&&!gpPrev[a.id])startCharge(a.id,{gp:true});if(!p&&gpPrev[a.id]&&charging&&charging.btn===a.id&&charging.gp)release();gpPrev[a.id]=p}
   {const y=pr(gpMap.pular);if(y&&!gpPrev.pular){$('bA').classList.add('on');jumpDown()}if(!y&&gpPrev.pular){$('bA').classList.remove('on');jumpUp()}gpPrev.pular=y}
   const pause=pr(gpMap.pausa);if(pause&&!gpPrev.pausa)state==='menu'?startGame():togglePause();gpPrev.pausa=pause;
