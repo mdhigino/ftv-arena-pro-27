@@ -3,9 +3,6 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('enable-unsafe-swiftshader');
-
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.json': 'application/json; charset=utf-8',

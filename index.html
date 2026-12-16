@@ -583,7 +583,7 @@ const sideS=t=>t===0?-1:1;
 
 /* ---------- cena ---------- */
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('err').style.display='grid';throw e}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'default'})}catch(e){$('err').style.display='grid';throw e}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
