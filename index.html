@@ -365,6 +365,12 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
 #cmds .k{display:inline-block;background:rgba(255,255,255,.16);border-radius:6px;padding:0 7px;margin:1px 0;font-weight:800;color:#fff}
 #cmds .tip{background:rgba(255,210,63,.12);border-left:3px solid var(--y);padding:6px 10px;border-radius:6px;margin:6px 0;font-size:15px}
 #cmds h3{margin:10px 0 2px;font-size:18px}
+#gpMapList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:7px;margin:8px 0}
+.gp-map-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.05)}
+.gp-map-row span{font-weight:700}
+.gp-map-row button,#gpMapReset,#gpMapCancel{min-height:36px;padding:5px 10px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+#gpMapStatus{min-height:1.3em;color:var(--y);font-size:14px}
+#gpMapCancel[hidden]{display:none}
 @media(max-height:440px){#cmds .body{font-size:14px}#cmds td{padding:5px 6px}#cmds header h2{font-size:20px}}
 </style>
 <div id="sel" class="ov"><div class="cbox">
@@ -455,12 +461,22 @@ h1{font-size:clamp(40px,6vw,58px);line-height:.95;margin:0;font-weight:800;color
       </table>
       <h3>Controle</h3>
       <table>
-        <tr><td>Analógico esq.</td><td>Mover e mirar.</td></tr>
-        <tr><td>Analógico dir.</td><td>Variação do ataque e curva/altura do saque.</td></tr>
-        <tr><td>A · X · B</td><td>Cabeça · Peito · Pé.</td></tr>
-        <tr><td>Y · RB</td><td>Pular · correr.</td></tr>
-        <tr><td>Start</td><td>Pausa.</td></tr>
+        <tr><td>Analógico esq. / <span id="gpLabelDpad">D-pad</span></td><td>Mover e escolher a direção da jogada; deadzone de 0,2. Quando o controle estiver ocioso, o toque continua funcionando.</td></tr>
+        <tr><td>Analógico dir.</td><td>Escolher a variação da jogada enquanto mira.</td></tr>
+        <tr><td><span id="gpLabelChute">X</span> · Pé</td><td>Atacar, receber ou sacar; a direção escolhe a variação. No saque: ▶ forte, ▲ alto, ◀ curto, ▼ com efeito.</td></tr>
+        <tr><td><span id="gpLabelLanc">Quadrado</span> · Peito</td><td>Levantar, consertar ou defender; no pulo + ◀ faz pingo de peito.</td></tr>
+        <tr><td><span id="gpLabelPasse">Triângulo</span> · Cabeça</td><td>Levantar, receber ou atacar; ▲ lobby, ◀ pingo e, perto da rede na defesa, bloqueio de cabeça.</td></tr>
+        <tr><td><span id="gpLabelJump">L1</span> + botão de jogada</td><td>No ataque, combina o pulo com Pé, Peito ou Cabeça; Pé ▶ shark, Pé ◀ pingo de shark e Pé ▼ voo da águia.</td></tr>
+        <tr><td><span id="gpLabelSprint">R1</span> · <span id="gpLabelForce">R2</span> · <span id="gpLabelPause">Options</span></td><td>Correr aumenta a velocidade; segurar Força carrega a potência do toque/saque; Pausa abre o menu.</td></tr>
       </table>
+      <h3>Personalizar botões</h3>
+      <p class="tip">Selecione “Alterar” e pressione um botão no controle conectado. Cada botão só pode ter uma função. As alterações ficam salvas neste dispositivo.</p>
+      <div id="gpMapList"></div>
+      <div id="gpMapStatus" role="status" aria-live="polite"></div>
+      <button id="gpMapReset" type="button">Restaurar padrão</button>
+      <button id="gpMapCancel" type="button" hidden>Cancelar captura</button>
+      <h3>Lista de jogadas no controle</h3>
+      <div id="gpMoveList"></div>
     </section>
   </div>
 </div></div>
@@ -1332,7 +1348,7 @@ function updPlayer(p,dt){
   else{
     const tgt=roleTarget(p);
     if(p===ctrl){
-      const aiming=charging&&charging.aim,j=aiming?{x:0,y:0}:joy(),mag=Math.hypot(j.x,j.y),analog=!!(input.jx||input.jy||input.gx||input.gy),max=((analog?mag>.9:false)||input.sprint||input.gsprint?6.3:4.5)*p.at.vel*(.9+.1*(p.stam??1));
+      const aiming=charging&&charging.aim,j=aiming?{x:0,y:0}:joy(),mag=Math.hypot(j.x,j.y),analog=input.gpMoveActive||!!(input.jx||input.jy),max=((analog?mag>.9:false)||input.sprint||input.gsprint?6.3:4.5)*p.at.vel*(.9+.1*(p.stam??1));
       if(mag>.12)p.ret=false;
       if(p.ret&&p!==next[T]){const t2=midSpot(p);seek(p,t2,4.8,dt);if(dist(p,t2)<.3)p.ret=false}
       else if(mag>.12){const B=camBasis();let dvx=(B.rx*j.x+B.fx*j.y)*max,dvz=(B.rz*j.x+B.fz*j.y)*max;
@@ -1823,20 +1839,20 @@ $('trExit').addEventListener('click',()=>toMenu());
 $('trSkip').addEventListener('click',()=>{if(!TR||TR.mode!=='tut')return;if(paused)togglePause();TR.adv=now-1})
 
 /* ---------- entrada ---------- */
-const input={jx:0,jy:0,gx:0,gy:0,sprint:false,gsprint:false,keys:new Set(),joyId:null};
+const input={jx:0,jy:0,gx:0,gy:0,gpMoveActive:false,gforce:0,sprint:false,gsprint:false,keys:new Set(),joyId:null};
 const joyEl=$('joy'),knob=$('knob'),zone=$('joyzone');document.body.classList.remove('pularE');delete cfg.pulo;
 function moveJoy(e){const r=joyEl.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}input.jx=dx/R;input.jy=-dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
 zone.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();input.joyId=e.pointerId;try{zone.setPointerCapture(e.pointerId)}catch(_){}moveJoy(e)});
 zone.addEventListener('pointermove',e=>{if(e.pointerId===input.joyId)moveJoy(e)});
 const endJoy=e=>{if(e.pointerId===input.joyId){input.joyId=null;input.jx=input.jy=0;knob.style.transform=''}};
 zone.addEventListener('pointerup',endJoy);zone.addEventListener('pointercancel',endJoy);
-function joy(){let x=input.jx+input.gx,y=input.jy+input.gy;const k=input.keys;
+function joy(){let x=input.gpMoveActive?input.gx:input.jx,y=input.gpMoveActive?input.gy:input.jy;const k=input.keys;
   if(k.has('ArrowLeft')||k.has('KeyA'))x-=1;if(k.has('ArrowRight')||k.has('KeyD'))x+=1;if(k.has('ArrowUp')||k.has('KeyW'))y+=1;if(k.has('ArrowDown')||k.has('KeyS'))y-=1;
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
 // mira do ataque: enquanto o Chute está carregando no ataque, o direcional move a mira na quadra adversária
 const ATK={on:false,x:5.5,z:0};
 const isAimAct=()=>{const a=actFor('chute',mode());return a==='ataque'};
-function aimJoy(c){let px=input.pdx||0,py=input.pdy||0;if(!px&&!py&&(input.pkeep||performance.now()-(input.plt||-1e9)<1500)){px=input.plx;py=input.ply}let x=input.jx+input.gx+px,y=input.jy+input.gy+py;const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
+function aimJoy(c){let px=input.pdx||0,py=input.pdy||0;if(!px&&!py&&(input.pkeep||performance.now()-(input.plt||-1e9)<1500)){px=input.plx;py=input.ply}let x=(input.gpMoveActive?input.gx:input.jx)+px,y=(input.gpMoveActive?input.gy:input.jy)+py;const k=input.keys;if(k.has('KeyA'))x-=1;if(k.has('KeyD'))x+=1;if(k.has('KeyW'))y+=1;if(k.has('KeyS'))y-=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
 /* ---------- comandos por parte do corpo: Pé, Peito e Cabeça (+ Pular) ----------
    setas fixas: ▶ atacar forte/fundo · ▲ levantar/receber alto · ◀ curto/pingo · ▼ jogada especial · toque = livre (a mira decide o lado) */
 const BTN_N={chute:'Pé',lanc:'Peito',passe:'Cabeça'};
@@ -1969,7 +1985,7 @@ function startCharge(btn,extra){if(charging||REP.on||state==='menu'||state==='ov
   if(false){const b=Math.abs(teams[0][0].x)<=Math.abs(teams[0][1].x)?teams[0][0]:teams[0][1];
     if(charging.jmp||(b.jumping&&b.jumpKind==='blockHead'&&now-(b.jumpT||-9)<.6)||performance.now()-(input.jumpAt||-1e9)<650){input.jumpUsed=true;clearTimeout(input.blkT);blockNow(true);return}}
   if(state==='rally'&&(mode()==='ataque'||mode()==='defesa')){charging.aim=true;charging.aimType='mv';const m=moveOf(charging),b=m?mvBase(m):{x:5,z:0};ATK.x=b.x;ATK.z=b.z;ATK.bz=b.z}}
-function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900);fire(c.btn,variantOf(c),.22+.78*pw,c)}
+function release(){const c=charging;charging=null;if(!c)return;c.el.classList.remove('on');delete c.el.dataset.dir;const pw=Math.min(1,(performance.now()-c.t0)/900),force=c.gp?input.gforce:0;fire(c.btn,variantOf(c),.22+.78*Math.max(pw,force),c)}
 document.querySelectorAll('.btn').forEach(b=>{const name=b.dataset.b;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{b.setPointerCapture(e.pointerId)}catch(_){}
     if(name==='pular'){b.classList.add('on');input.pid=e.pointerId;input.psx=e.clientX;input.psy=e.clientY;input.pdx=input.pdy=0;
@@ -1994,13 +2010,72 @@ addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e
   if(e.code==='Enter'&&state==='menu')startGame()});
 addEventListener('keyup',e=>{input.keys.delete(e.code);if(e.code.startsWith('Shift'))input.sprint=false;if(e.code==='Space'&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}const b=KB[e.code];if(b&&charging&&charging.btn===b&&charging.kb)release()});
 addEventListener('blur',()=>{input.keys.clear();input.sprint=false;if(charging)release()});
-const gpPrev={};const GPM={0:'passe',2:'lanc',1:'chute'};
-function pollPad(){let g=null;try{const gs=navigator.getGamepads?navigator.getGamepads():null;g=gs&&(gs[0]||gs[1])}catch(_){}if(!g)return;
+const GP_MAP_ACTIONS=[
+  {id:'chute',label:'Pé',button:0},{id:'lanc',label:'Peito',button:2},{id:'passe',label:'Cabeça',button:3},
+  {id:'pular',label:'Pular',button:4},{id:'correr',label:'Correr',button:5},{id:'forca',label:'Força',button:7},{id:'pausa',label:'Pausa',button:9},
+  {id:'cima',label:'Mover para cima',button:12},{id:'baixo',label:'Mover para baixo',button:13},{id:'esquerda',label:'Mover para esquerda',button:14},{id:'direita',label:'Mover para direita',button:15}
+];
+const GP_MAP_DEFAULTS=Object.fromEntries(GP_MAP_ACTIONS.map(a=>[a.id,a.button]));
+const GP_BUTTON_NAMES=['X','Bolinha','Quadrado','Triângulo','L1','R1','L2','R2','Share','Options','L3','R3','D-pad ↑','D-pad ↓','D-pad ←','D-pad →'];
+const gpMap=Object.assign({},GP_MAP_DEFAULTS,cfg.gamepadMap||{});
+for(const a of GP_MAP_ACTIONS)if(!Number.isInteger(gpMap[a.id])||gpMap[a.id]<0)gpMap[a.id]=a.button;
+cfg.gamepadMap=gpMap;
+const gpPrev={},gpRawPrev={};let gpCapture=null;
+function gpButtonName(i){return GP_BUTTON_NAMES[i]||`Botão ${i+1}`}
+function renderGpMap(){
+  const list=$('gpMapList');if(!list)return;list.innerHTML='';
+  for(const a of GP_MAP_ACTIONS){const row=document.createElement('div');row.className='gp-map-row';
+    const label=document.createElement('span');label.textContent=a.label;
+    const button=document.createElement('button');button.type='button';button.dataset.gpMapAction=a.id;
+    button.textContent=gpCapture===a.id?'Pressione um botão…':`${gpButtonName(gpMap[a.id])} · Alterar`;
+    button.setAttribute('aria-label',`Alterar botão de ${a.label}`);
+    row.append(label,button);list.appendChild(row)}
+  $('gpMapCancel').hidden=!gpCapture;
+  $('gpMapStatus').textContent=gpCapture?'Pressione o botão desejado no controle conectado.':(navigator.getGamepads&&Array.from(navigator.getGamepads()||[]).some(p=>p&&p.connected)?'Controle conectado.':'Conecte um controle para alterar os botões.');
+  const labels={chute:gpButtonName(gpMap.chute),lanc:gpButtonName(gpMap.lanc),passe:gpButtonName(gpMap.passe),pular:gpButtonName(gpMap.pular),correr:gpButtonName(gpMap.correr),forca:gpButtonName(gpMap.forca),pausa:gpButtonName(gpMap.pausa)};
+  const setLabel=(id,text)=>{const el=$(id);if(el)el.textContent=text};
+  setLabel('gpLabelChute',labels.chute);setLabel('gpLabelLanc',labels.lanc);setLabel('gpLabelPasse',labels.passe);
+  setLabel('gpLabelJump',labels.pular);setLabel('gpLabelSprint',labels.correr);setLabel('gpLabelForce',labels.forca);setLabel('gpLabelPause',labels.pausa);
+  setLabel('gpLabelDpad',`${gpButtonName(gpMap.cima)} · ${gpButtonName(gpMap.baixo)} · ${gpButtonName(gpMap.esquerda)} · ${gpButtonName(gpMap.direita)}`);
+  $('gpMoveList').innerHTML=helpMoves('ataque')+'<h3>Defesa e bloqueio</h3>'+helpMoves('defesa');
+}
+$('gpMapList').addEventListener('click',e=>{const b=e.target.closest('[data-gp-map-action]');if(!b)return;if(charging&&charging.gp)release();if(gpPrev.pular&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}gpCapture=b.dataset.gpMapAction;renderGpMap()});
+$('gpMapCancel').addEventListener('click',()=>{gpCapture=null;renderGpMap()});
+$('gpMapReset').addEventListener('click',()=>{Object.assign(gpMap,GP_MAP_DEFAULTS);cfg.gamepadMap=gpMap;gpCapture=null;saveCfg();renderGpMap()});
+renderGpMap();
+addEventListener('gamepadconnected',()=>{if($('cmds').classList.contains('show'))renderGpMap()});
+addEventListener('gamepaddisconnected',()=>{if($('cmds').classList.contains('show'))renderGpMap()});
+function pollPad(){let g=null;try{const gs=navigator.getGamepads?navigator.getGamepads():null;g=gs&&Array.from(gs).find(p=>p&&p.connected)}catch(_){}if(!g){
+  input.gx=input.gy=input.rx=input.ry=input.gforce=0;input.gpMoveActive=input.gsprint=false;
+  if(gpPrev.pular&&input.jumpHeld){$('bA').classList.remove('on');jumpUp()}
+  if(charging&&charging.gp)release();
+  for(const k in gpPrev)gpPrev[k]=false;for(const k in gpRawPrev)gpRawPrev[k]=false;
+  if(gpCapture)$('gpMapStatus').textContent='Controle desconectado. Conecte-o e pressione um botão.';
+  return}
   input.rx=Math.abs(g.axes[2]||0)>.2?g.axes[2]:0;input.ry=Math.abs(g.axes[3]||0)>.2?-g.axes[3]:0;
-  input.gx=Math.abs(g.axes[0])>.18?g.axes[0]:0;input.gy=Math.abs(g.axes[1])>.18?-g.axes[1]:0;
   const pr=i=>!!(g.buttons[i]&&g.buttons[i].pressed);
-  for(const k in GPM){const p=pr(k);if(p&&!gpPrev[k])startCharge(GPM[k],{gp:true});if(!p&&gpPrev[k]&&charging&&charging.btn===GPM[k]&&charging.gp)release();gpPrev[k]=p}
-  input.gsprint=pr(5)||pr(7);{const y=pr(3);if(y&&!gpPrev[3])jumpDown();if(!y&&gpPrev[3])jumpUp();gpPrev[3]=y}if(pr(9)&&!gpPrev[9])state==='menu'?startGame():togglePause();gpPrev[9]=pr(9)}
+  if(gpCapture){
+    let pressed=-1;for(let i=0;i<g.buttons.length;i++)if(pr(i)&&!gpRawPrev[i]){pressed=i;break}
+    for(let i=0;i<g.buttons.length;i++)gpRawPrev[i]=pr(i);
+    if(pressed>=0){const conflict=GP_MAP_ACTIONS.find(a=>a.id!==gpCapture&&gpMap[a.id]===pressed);
+      if(conflict)$('gpMapStatus').textContent=`${gpButtonName(pressed)} já está atribuído a ${conflict.label}. Escolha outro botão.`;
+      else{gpMap[gpCapture]=pressed;cfg.gamepadMap=gpMap;gpCapture=null;saveCfg();renderGpMap()}
+      for(const a of GP_MAP_ACTIONS)gpPrev[a.id]=pr(gpMap[a.id]);
+      return}
+  }else for(let i=0;i<g.buttons.length;i++)gpRawPrev[i]=pr(i);
+  const axis=v=>Math.abs(v)>.2?v:0;
+  let x=axis(g.axes[0]||0),y=-axis(g.axes[1]||0);
+  if(pr(gpMap.esquerda))x-=1;if(pr(gpMap.direita))x+=1;if(pr(gpMap.cima))y+=1;if(pr(gpMap.baixo))y-=1;
+  const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+  input.gx=x;input.gy=y;
+  const forceButton=g.buttons[gpMap.forca],forceValue=forceButton&&(forceButton.value|| (forceButton.pressed?1:0));
+  input.gforce=clamp(forceValue||0,0,1);
+  input.gsprint=pr(gpMap.correr);
+  input.gpMoveActive=!!(x||y||g.buttons.some(b=>b&&(b.pressed||(b.value||0)>.2)));
+  for(const a of GP_MAP_ACTIONS.slice(0,3)){const p=pr(gpMap[a.id]);if(p&&!gpPrev[a.id])startCharge(a.id,{gp:true});if(!p&&gpPrev[a.id]&&charging&&charging.btn===a.id&&charging.gp)release();gpPrev[a.id]=p}
+  {const y=pr(gpMap.pular);if(y&&!gpPrev.pular){$('bA').classList.add('on');jumpDown()}if(!y&&gpPrev.pular){$('bA').classList.remove('on');jumpUp()}gpPrev.pular=y}
+  const pause=pr(gpMap.pausa);if(pause&&!gpPrev.pausa)state==='menu'?startGame():togglePause();gpPrev.pausa=pause;
+  gpPrev.correr=pr(gpMap.correr)}
 
 const btnOf=a=>a==='ataque'?'chute':a==='devolver'||a==='consertar'?'lanc':'passe';
 const CAMS=['tv','atras','aerea'],CAMN={tv:'Câmera TV',atras:'Câmera atrás',aerea:'Câmera aérea'};
@@ -2117,7 +2192,7 @@ function updHud(dt){
     if(Math.hypot(j.x,j.y)>.2){aimRing.visible=true;aimRing.position.set(clamp(2.8+fw*3,1,7),.03,clamp(lt*3.9,-3.9,3.9));aimRing.material.color.setHex(0xff8a3d)}else aimRing.visible=false;SRV.line.visible=false}
   else if(state==='rally'&&!paused&&ball.live&&!REP.on&&recv===0&&ctrl&&next[0]===ctrl&&!queued&&!(lastTeam===0&&touches[0]>=3)){
     // prévia: onde a bola vai se você tocar agora (toque livre). Arrastar o Pular move a prévia; ela vale para a jogada que você apertar
-    const m=moveFor('chute','tap',false,mode());if(m){const b=mvBase(m),j=aimJoy(),pj={x:j.x-(input.jx+input.gx),y:j.y-(input.jy+input.gy)},B=camBasis(),fw=B.rx*pj.x+B.fx*pj.y,lt=B.rz*pj.x+B.fz*pj.y,mg=Math.hypot(pj.x,pj.y);
+    const m=moveFor('chute','tap',false,mode());if(m){const b=mvBase(m),j=aimJoy(),mx=input.gpMoveActive?input.gx:input.jx,my=input.gpMoveActive?input.gy:input.jy,pj={x:j.x-mx,y:j.y-my},B=camBasis(),fw=B.rx*pj.x+B.fx*pj.y,lt=B.rz*pj.x+B.fz*pj.y,mg=Math.hypot(pj.x,pj.y);
       const gx=mg<.15?b.x:clamp(b.x+fw*3.4,b.lo,b.hi),gz=mg<.15?b.z:clamp(lt*4.1,-4.1,4.1),own=gx<0,col=own?0x6dff7a:0xff8a3d;
       aimRing.visible=true;aimRing.position.set(gx,.03,gz);aimRing.material.color.setHex(col);aimRing.material.opacity=.8;
       if(pred){const f=new THREE.Vector3(pred.x,1.2,pred.z),t=new THREE.Vector3(gx,own?1:BR,gz);if(own)drawSet(f,t,4.6,col);else drawAttack('tap',.5,f,t,col);SRV.line.material.opacity=.6}}}
@@ -2171,7 +2246,7 @@ function fsUpd(){const on=!!fsEl();document.body.classList.toggle('fsOn',on);doc
 $('fsBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goFull()});$('fsP').addEventListener('click',()=>goFull());fsUpd();
 $('play').onclick=()=>{ensureAudio();try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const r=f.call(d);if(r&&r.catch)r.catch(()=>{})}}catch(_){}openSel()};$('again').onclick=()=>{if(MATCH&&MATCH.camp){const m=MATCH;MATCH=null;$('again').textContent='Jogar de novo';state='menu';document.body.classList.add('menu');$('over').classList.remove('show');$('menu').classList.add('show');idlePlace();openCamp()}else startGame()};$('restart').onclick=()=>{if(TR){paused=false;$('pause').classList.remove('show');trDrill()}else startGame()};
 $('resume').onclick=togglePause;$('toMenu').onclick=toMenu;$('toMenu2').onclick=toMenu;
-const openCmds=()=>{$('cmds').classList.add('show')};$('cmdBtn').onclick=openCmds;$('cmdBtn2').onclick=openCmds;$('cmdClose').onclick=()=>$('cmds').classList.remove('show');
+const openCmds=()=>{$('cmds').classList.add('show');renderGpMap()};$('cmdBtn').onclick=openCmds;$('cmdBtn2').onclick=openCmds;$('cmdClose').onclick=()=>$('cmds').classList.remove('show');
 $('cmdTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('cmdTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('#cmds section').forEach(x=>x.classList.toggle('on',x.dataset.s===b.dataset.t))});
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
 $('camBtn').addEventListener('pointerdown',e=>{e.preventDefault();cycleCam()});
