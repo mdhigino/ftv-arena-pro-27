@@ -1,0 +1,54 @@
+{
+  "name": "ftv-arena-pro-27",
+  "version": "1.0.0",
+  "description": "Simulador de futevôlei 2x2",
+  "author": "FTV Arena Pro",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.0",
+    "electron-builder": "26.18.1"
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.13",
+    "rimraf": "6.1.4",
+    "semver": "7.8.6",
+    "tar": "8.0.2"
+  },
+  "build": {
+    "appId": "br.com.ftvarena.pro27",
+    "productName": "FTV Arena Pro 27",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "*.json",
+      "*.jpg",
+      "*.png",
+      "*.webmanifest",
+      "electron/main.cjs",
+      "node_modules/three/build/three.min.js",
+      "node_modules/three/examples/js/loaders/GLTFLoader.js",
+      "node_modules/three/examples/js/utils/SkeletonUtils.js"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
